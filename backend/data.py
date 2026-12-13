@@ -362,15 +362,15 @@ class ArtifactStore:
                 if "transformer" in rel:
                     model_type = "transformer"
                     if "50m" in rel or "pretraining_50m" in rel:
-                        arch = "NEXORA GPT-86.8M (50M Campaign)"
+                        arch = "NANOMIMIC GPT-86.8M (50M Campaign)"
                         params = 86825472
                         params_str = "86.83M (50M Pretrained)"
                     elif "pretraining_campaign" in rel:
-                        arch = "NEXORA GPT-86.8M (10M Campaign)"
+                        arch = "NANOMIMIC GPT-86.8M (10M Campaign)"
                         params = 86825472
                         params_str = "86.83M (Pretraining Campaign)"
                     elif "flagship_100m" in rel:
-                        arch = "NEXORA GPT-100M"
+                        arch = "NANOMIMIC GPT-100M"
                         params = 85940736
                         params_str = "85.94M (Pilot) / 92.13M (Preset)"
                     elif "25m" in rel:
@@ -561,6 +561,40 @@ class ArtifactStore:
                 "warnings": benchmarks["warnings"] + training["warnings"] + inference["warnings"]}
 
 
+def _sanitize_host_identity(demo_mode: bool) -> tuple[str, str]:
+    """
+    Return (platform_label, processor_label) for /api/hardware and /api/capabilities.
+    In public demo mode, preserve safe OS-family and architecture-family metadata
+    while redacting exact OS versions, kernel builds, and CPU model/family identifiers.
+    """
+    if not demo_mode:
+        return platform.platform(), platform.processor()
+
+    system = (platform.system() or "").strip().lower()
+    if system == "linux":
+        os_label = "Linux (Demo Mode)"
+    elif system == "windows":
+        os_label = "Windows (Demo Mode)"
+    elif system == "darwin":
+        os_label = "macOS (Demo Mode)"
+    elif system:
+        os_label = f"{system.capitalize()} (Demo Mode)"
+    else:
+        os_label = "Unknown OS (Demo Mode)"
+
+    machine = (platform.machine() or "").strip().lower()
+    if machine in ("x86_64", "amd64", "x64"):
+        arch_label = "x86_64"
+    elif machine in ("aarch64", "arm64"):
+        arch_label = "aarch64"
+    elif machine:
+        arch_label = machine
+    else:
+        arch_label = "Generic"
+
+    return os_label, f"{arch_label} Processor (Redacted)"
+
+
 def collect_hardware() -> dict[str, Any]:
     """Read NVIDIA's current counters; N/A stays null, never synthetic zero."""
     from backend.config import get_settings
@@ -568,8 +602,7 @@ def collect_hardware() -> dict[str, Any]:
 
     query = "index,name,uuid,driver_version,memory.total,memory.used,memory.free,utilization.gpu,temperature.gpu,power.draw,power.limit"
     command = shutil.which("nvidia-smi")
-    host_platform = "Windows 11 (64-bit)" if settings.demo_mode else platform.platform()
-    host_processor = "x86_64 Family 6 Model 154 (Redacted)" if settings.demo_mode else platform.processor()
+    host_platform, host_processor = _sanitize_host_identity(settings.demo_mode)
 
     result: dict[str, Any] = {"status": "unavailable", "fetched_at": utc_now(), "gpus": [],
                               "host": {"platform": host_platform, "processor": host_processor},
@@ -604,8 +637,7 @@ def collect_capabilities() -> dict[str, Any]:
     from backend.config import get_settings
     settings = get_settings()
 
-    host_os = "Windows 11 (64-bit)" if settings.demo_mode else platform.platform()
-    host_proc = "x86_64 Processor (Demo Mode)" if settings.demo_mode else platform.processor()
+    host_os, host_proc = _sanitize_host_identity(settings.demo_mode)
 
     caps: dict[str, Any] = {
         "status": "available",

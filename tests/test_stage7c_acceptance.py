@@ -133,7 +133,13 @@ def test_public_demo_mode() -> Dict[str, Any]:
     gpu_uuid = gpus[0].get("uuid") if gpus else None
     host = body.get("host", {})
     platform = host.get("platform")
-    assert_3 = (status == 200 and gpu_uuid == "GPU-DEMO-REDACTED" and platform == "Windows 11 (64-bit)")
+    assert_3 = (
+        status == 200
+        and gpu_uuid == "GPU-DEMO-REDACTED"
+        and isinstance(platform, str)
+        and "(Demo Mode)" in platform
+        and "Family 6 Model 154" not in str(host.get("processor", ""))
+    )
     results["T03_Hardware_Telemetry_Sanitization"] = {
         "status": "PASS" if assert_3 else "FAIL",
         "http_status": status,
@@ -145,7 +151,12 @@ def test_public_demo_mode() -> Dict[str, Any]:
     status, body, _, _ = make_request("/api/capabilities")
     plat_info = body.get("platform", {})
     plat_cap = plat_info.get("os")
-    assert_4 = (status == 200 and plat_cap == "Windows 11 (64-bit)")
+    assert_4 = (
+        status == 200
+        and isinstance(plat_cap, str)
+        and "(Demo Mode)" in plat_cap
+        and "Family 6 Model 154" not in str(plat_info.get("processor", ""))
+    )
     results["T04_Capabilities_Sanitization"] = {
         "status": "PASS" if assert_4 else "FAIL",
         "http_status": status,

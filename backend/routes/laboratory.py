@@ -150,7 +150,7 @@ _VALID_CONFIG_NAMES = {
 def create_comparative_experiment(req: CreateExperimentRequest, request: Request):
     """
     Initiate or schedule a controlled comparative training experiment.
-    Validates configuration parameters and enforces mutual exclusion to prevent GPU OOM on the 6GB RTX 3050.
+    Validates configuration parameters and enforces mutual exclusion to prevent GPU out-of-memory errors.
     """
     from backend.config import get_settings
     from backend.auth import is_owner_authorized

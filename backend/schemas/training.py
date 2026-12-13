@@ -160,6 +160,10 @@ class TrainingJobCreateRequest(BaseModel):
             "transformer_25m",
             "transformer_1m",
             "transformer",
+            "nanomimic_gpt_100m",
+            "nanomimic_gpt_86m",
+            "nanomimic_gpt_86.8m",
+            "nanomimic_gpt",
             "nexora_gpt_100m",
             "nexora_gpt_86m",
             "nexora_gpt_86.8m",
@@ -167,9 +171,17 @@ class TrainingJobCreateRequest(BaseModel):
         }
         if clean not in valid:
             raise ValueError(f"Invalid model_name '{v}'. Supported models: {sorted(valid)}")
-        if clean in ("transformer", "nexora_gpt_100m"):
+        if clean in ("transformer", "nanomimic_gpt_100m", "nexora_gpt_100m"):
             return "transformer_100m"
-        if clean in ("transformer_50m", "nexora_gpt_86m", "nexora_gpt_86.8m", "nexora_gpt"):
+        if clean in (
+            "transformer_50m",
+            "nanomimic_gpt_86m",
+            "nanomimic_gpt_86.8m",
+            "nanomimic_gpt",
+            "nexora_gpt_86m",
+            "nexora_gpt_86.8m",
+            "nexora_gpt",
+        ):
             return "transformer_50m"
         return clean
 

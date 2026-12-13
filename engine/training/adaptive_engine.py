@@ -1,5 +1,5 @@
 """
-Adaptive Training Engine for NEXORA AI Platform.
+Adaptive Training Engine for NANOMIMIC AI Platform.
 Provides hardware capability discovery, VRAM budgeting, safe automatic batch-size
 and precision selection, and dynamic OOM recovery for single-GPU architectures
 (prioritizing NVIDIA GeForce RTX 3050 Laptop GPU with 6GB VRAM) and CPU fallback.
@@ -73,7 +73,7 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
         "optimizer": "adamw",
     },
     "transformer_50m": {
-        "parameters": 86825472,  # NEXORA GPT-86.8M
+        "parameters": 86825472,  # NANOMIMIC GPT-86.8M
         "type": "causal_lm",
         "default_batch_size": 2,
         "min_batch_size": 1,
@@ -85,7 +85,7 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
         "optimizer": "adamw",
     },
     "transformer_100m": {
-        "parameters": 92133888,  # NEXORA GPT-100M Flagship
+        "parameters": 92133888,  # NANOMIMIC GPT-100M Flagship
         "type": "causal_lm",
         "default_batch_size": 2,
         "min_batch_size": 1,
@@ -100,6 +100,10 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
 
 # Alias mappings
 MODEL_ALIASES: Dict[str, str] = {
+    "nanomimic_gpt": "transformer_50m",
+    "nanomimic_gpt_86m": "transformer_50m",
+    "nanomimic_gpt_86.8m": "transformer_50m",
+    "nanomimic_gpt_100m": "transformer_100m",
     "nexora_gpt": "transformer_50m",
     "nexora_gpt_86m": "transformer_50m",
     "nexora_gpt_86.8m": "transformer_50m",

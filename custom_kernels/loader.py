@@ -565,6 +565,21 @@ def reset_cached_module() -> None:
     _TOOLCHAIN_STATUS = None
 
 
+def _is_force_fallback_env() -> bool:
+    """
+    Evaluate CPU fallback environment variables with deterministic precedence:
+    1. NANOMIMIC_FORCE_FALLBACK (primary) when explicitly set (non-empty)
+    2. NEXORA_FORCE_FALLBACK (legacy alias) when explicitly set (non-empty)
+    """
+    nanomimic_val = os.environ.get("NANOMIMIC_FORCE_FALLBACK")
+    if nanomimic_val is not None and nanomimic_val.strip() != "":
+        return nanomimic_val.strip().lower() in ("1", "true", "yes", "on")
+    legacy_val = os.environ.get("NEXORA_FORCE_FALLBACK")
+    if legacy_val is not None and legacy_val.strip() != "":
+        return legacy_val.strip().lower() in ("1", "true", "yes", "on")
+    return False
+
+
 def load_custom_kernels_module(allow_fallback: bool = True, force_fallback: bool = False) -> Any:
     """
     Build or load custom_kernels C++ extension using dynamically discovered toolchain.
@@ -576,8 +591,8 @@ def load_custom_kernels_module(allow_fallback: bool = True, force_fallback: bool
         return _CACHED_MODULE
 
     # Check environment variable override for testing fallback
-    if force_fallback or os.environ.get("NEXORA_FORCE_FALLBACK", "0") == "1":
-        logger.info("NEXORA_FORCE_FALLBACK active: Using pure PyTorch fallback module.")
+    if force_fallback or _is_force_fallback_env():
+        logger.info("NANOMIMIC_FORCE_FALLBACK / legacy fallback active: Using pure PyTorch fallback module.")
         _CACHED_MODULE = FallbackCUDAKernelModule()
         return _CACHED_MODULE
 

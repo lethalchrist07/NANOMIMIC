@@ -23,7 +23,7 @@ from backend.auth import (
     validate_trusted_origin,
     verify_session_from_scope,
 )
-from backend.config import get_settings, setup_logging, log_hardware_diagnostic_banner
+from backend.config import get_settings, setup_logging, log_hardware_diagnostic_banner, sanitize_error_detail
 from backend.data import (
     ArtifactStore,
     collect_capabilities,
@@ -243,31 +243,45 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
             content={
                 "status": "error",
                 "error_type": "CUDA_OUT_OF_MEMORY",
-                "detail": "CUDA Out of Memory: Batch memory requirements exceeded 6GB VRAM on RTX 3050 Laptop GPU. Memory cache was evacuated. Reduce batch size or context length.",
+                "detail": "CUDA Out of Memory: The requested operation exceeded the available GPU memory. Memory cache was evacuated. Reduce the workload or use a smaller batch size.",
             },
         )
+
+    def _is_public_demo(request: Request) -> bool:
+        current_settings = get_settings()
+        return bool(current_settings.demo_mode and not is_owner_authorized(request, settings=current_settings))
 
     @app.exception_handler(FileNotFoundError)
     async def file_not_found_handler(request: Request, exc: FileNotFoundError):
         logger.warning(f"Resource not found on {request.url.path}: {exc}")
+        detail = sanitize_error_detail(
+            exc,
+            is_public_demo=_is_public_demo(request),
+            generic_message="Requested resource was not found.",
+        )
         return JSONResponse(
             status_code=404,
             content={
                 "status": "error",
                 "error_type": "FILE_NOT_FOUND",
-                "detail": str(exc),
+                "detail": detail,
             },
         )
 
     @app.exception_handler(ValueError)
     async def value_error_handler(request: Request, exc: ValueError):
         logger.warning(f"Invalid value on {request.url.path}: {exc}")
+        detail = sanitize_error_detail(
+            exc,
+            is_public_demo=_is_public_demo(request),
+            generic_message="Invalid request value.",
+        )
         return JSONResponse(
             status_code=422,
             content={
                 "status": "error",
                 "error_type": "VALUE_ERROR",
-                "detail": str(exc),
+                "detail": detail,
             },
         )
 
@@ -463,7 +477,21 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
                     )
                 norm = req.model_name.strip().lower()
                 is_resnet = norm in ("resnet18_cifar10", "resnet18", "resnet-18")
-                is_trans = norm in ("transformer_50m", "nexora gpt-86.8m", "transformer", "gpt", "nexora") and not ("100m" in norm or "pilot" in norm)
+                is_trans = norm in (
+                    "transformer_50m",
+                    "nanomimic gpt-86.8m",
+                    "nanomimic_gpt_86.8m",
+                    "nanomimic_gpt_86m",
+                    "nanomimic_gpt",
+                    "nanomimic",
+                    "nexora gpt-86.8m",
+                    "nexora_gpt_86.8m",
+                    "nexora_gpt_86m",
+                    "nexora_gpt",
+                    "transformer",
+                    "gpt",
+                    "nexora",
+                ) and not ("100m" in norm or "pilot" in norm)
                 is_mlp = norm in ("baseline_mlp", "baselinemlp", "mlp")
                 if not (is_resnet or is_trans or is_mlp):
                     raise HTTPException(
@@ -480,9 +508,25 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
         except HTTPException:
             raise
         except FileNotFoundError as fnf:
-            raise HTTPException(status_code=404, detail=str(fnf))
+            logger.warning(f"Model load resource not found: {fnf}")
+            raise HTTPException(
+                status_code=404,
+                detail=sanitize_error_detail(
+                    fnf,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Requested model checkpoint is unavailable in public demo mode.",
+                ),
+            )
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            logger.warning(f"Model load failed: {exc}")
+            raise HTTPException(
+                status_code=400,
+                detail=sanitize_error_detail(
+                    exc,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Unable to load the requested model.",
+                ),
+            )
 
     @app.post("/api/models/unload")
     def unload_model(request: Request):
@@ -495,7 +539,15 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
         except HTTPException:
             raise
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            logger.warning(f"Model unload failed: {exc}")
+            raise HTTPException(
+                status_code=400,
+                detail=sanitize_error_detail(
+                    exc,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Unable to unload model.",
+                ),
+            )
 
     @app.post("/api/models/predict")
     def predict(req: PredictRequest, request: Request):
@@ -516,9 +568,25 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
         except HTTPException:
             raise
         except FileNotFoundError as fnf:
-            raise HTTPException(status_code=404, detail=str(fnf))
+            logger.warning(f"Prediction resource not found: {fnf}")
+            raise HTTPException(
+                status_code=404,
+                detail=sanitize_error_detail(
+                    fnf,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Requested model or sample resource is unavailable in public demo mode.",
+                ),
+            )
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            logger.warning(f"Prediction failed: {exc}")
+            raise HTTPException(
+                status_code=400,
+                detail=sanitize_error_detail(
+                    exc,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Prediction request could not be completed.",
+                ),
+            )
 
     @app.post("/api/models/generate")
     def generate_text(req: GenerateTextRequest, request: Request):
@@ -531,7 +599,14 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
                     is_approved_50m = (
                         cleaned == "checkpoints/transformer/pretraining_50m_campaign/best_model.pt"
                         or cleaned == "checkpoints/transformer/pretraining_50m_campaign/final_model.pt"
-                        or cleaned in ("transformer_50m", "50m", "nexora gpt-86.8m")
+                        or cleaned in (
+                            "transformer_50m",
+                            "50m",
+                            "nanomimic gpt-86.8m",
+                            "nanomimic_gpt_86.8m",
+                            "nexora gpt-86.8m",
+                            "nexora_gpt_86.8m",
+                        )
                     )
                     if not is_approved_50m:
                         raise HTTPException(
@@ -543,7 +618,7 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
                 if req.prompt and len(req.prompt) > current_settings.demo_max_prompt_chars:
                     req.prompt = req.prompt[:current_settings.demo_max_prompt_chars]
             elif req.checkpoint:
-                resolved_model_name = req.model_name or ("NEXORA GPT-86.8M" if "50m" in str(req.checkpoint) else "NEXORA GPT-100M")
+                resolved_model_name = req.model_name or ("NANOMIMIC GPT-86.8M" if "50m" in str(req.checkpoint) else "NANOMIMIC GPT-100M")
                 ModelServer.load_model(
                     model_name=resolved_model_name,
                     checkpoint_path=req.checkpoint,
@@ -563,13 +638,45 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
         except HTTPException:
             raise
         except FileNotFoundError as fnf:
-            raise HTTPException(status_code=404, detail=str(fnf))
-        except RuntimeError as re:
-            if "actively reserved by training job" in str(re):
-                raise HTTPException(status_code=409, detail=str(re))
-            raise HTTPException(status_code=400, detail=str(re))
+            logger.warning(f"Text generation resource not found: {fnf}")
+            raise HTTPException(
+                status_code=404,
+                detail=sanitize_error_detail(
+                    fnf,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Requested language model checkpoint is unavailable in public demo mode.",
+                ),
+            )
+        except RuntimeError as re_err:
+            logger.warning(f"Text generation runtime error: {re_err}")
+            is_public_demo = _is_public_demo(request)
+            if "actively reserved by training job" in str(re_err):
+                raise HTTPException(
+                    status_code=409,
+                    detail=sanitize_error_detail(
+                        re_err,
+                        is_public_demo=is_public_demo,
+                        generic_message="GPU is actively reserved by a training job.",
+                    ),
+                )
+            raise HTTPException(
+                status_code=400,
+                detail=sanitize_error_detail(
+                    re_err,
+                    is_public_demo=is_public_demo,
+                    generic_message="Text generation could not be completed.",
+                ),
+            )
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            logger.warning(f"Text generation failed: {exc}")
+            raise HTTPException(
+                status_code=400,
+                detail=sanitize_error_detail(
+                    exc,
+                    is_public_demo=_is_public_demo(request),
+                    generic_message="Text generation could not be completed.",
+                ),
+            )
 
     @app.get("/api/models/evaluation")
     def evaluate_model():

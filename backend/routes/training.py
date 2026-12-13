@@ -9,6 +9,8 @@ import re
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, Request, status
+import logging
+from backend.config import get_settings, sanitize_error_detail
 
 from backend.schemas.training import (
     AdaptiveHardwareResponse,
@@ -124,9 +126,17 @@ def get_adaptive_recommendation(req: AdaptiveRecommendationRequest, request: Req
             hardware=hw.to_dict(),
         )
     except Exception as exc:
+        logging.getLogger("cuda_engine.training").warning(f"Adaptive recommendation failed: {exc}")
+        from backend.auth import is_owner_authorized
+        is_public_demo = get_settings().demo_mode and not is_owner_authorized(request)
+        detail = sanitize_error_detail(
+            exc,
+            is_public_demo=is_public_demo,
+            generic_message="Failed to generate adaptive recommendation.",
+        )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to generate adaptive recommendation: {str(exc)}",
+            detail=detail if is_public_demo else f"Failed to generate adaptive recommendation: {detail}",
         )
 
 
@@ -199,7 +209,17 @@ def create_training_job(req: TrainingJobCreateRequest, request: Request):
         )
         return TrainingJobResponse(**job)
     except ValueError as ve:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
+        logging.getLogger("cuda_engine.training").warning(f"Invalid training job configuration: {ve}")
+        from backend.auth import is_owner_authorized
+        is_public_demo = get_settings().demo_mode and not is_owner_authorized(request)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=sanitize_error_detail(
+                ve,
+                is_public_demo=is_public_demo,
+                generic_message="Invalid training job configuration.",
+            ),
+        )
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

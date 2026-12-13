@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 echo ======================================================================
-echo   NEXORA v1.2.0 — PUBLIC DEMO LAUNCHER (SECURE SANDBOX)
+echo   NANOMIMIC v1.2.0 — PUBLIC DEMO LAUNCHER (SECURE SANDBOX)
 echo   Target: ngrok / Tunnel Public Demonstration (Single-Worker In-Memory Auth)
 echo   Security: CUDA_ENGINE_DEMO_MODE=1 (Hardware Safeguards Active)
 echo ======================================================================
@@ -89,14 +89,14 @@ if "!POST_BUILD_ERR!"=="1" (
     exit /b 1
 )
 
-echo [*] Starting NEXORA Demo Single-Server Daemon (--workers 1) on http://127.0.0.1:8000...
-start "NEXORA - Public Demo Server (Secure Mode)" cmd /c "cd /d "%PROJECT_ROOT%" && set "PYTHONPATH=%PROJECT_ROOT%" && set "PYTHONDONTWRITEBYTECODE=1" && set "CUDA_ENGINE_ENV=production" && set "CUDA_ENGINE_DEMO_MODE=1" && set "CUDA_ENGINE_TRUST_CF_HEADERS=0" && set "WEB_CONCURRENCY=1" && "%PYTHON_EXE%" -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --workers 1"
+echo [*] Starting NANOMIMIC Demo Single-Server Daemon (--workers 1) on http://127.0.0.1:8000...
+start "NANOMIMIC - Public Demo Server (Secure Mode)" cmd /c "cd /d "%PROJECT_ROOT%" && set "PYTHONPATH=%PROJECT_ROOT%" && set "PYTHONDONTWRITEBYTECODE=1" && set "CUDA_ENGINE_ENV=production" && set "CUDA_ENGINE_DEMO_MODE=1" && set "CUDA_ENGINE_TRUST_CF_HEADERS=0" && set "WEB_CONCURRENCY=1" && "%PYTHON_EXE%" -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --workers 1"
 
 :: Brief wait for server port binding
 timeout /t 3 /nobreak >nul
 
 echo ======================================================================
-echo [OK] NEXORA Public Demo Mode Active:
+echo [OK] NANOMIMIC Public Demo Mode Active:
 echo   - Local Web Dashboard: http://127.0.0.1:8000/
 echo   - Health Check:        http://127.0.0.1:8000/api/health
 echo   - Security Policy:     RESTRICTED (Public Demo Mode)

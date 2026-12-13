@@ -1,8 +1,8 @@
-# NEXORA Transformer Models — Official Model Card & Documentation
+# NANOMIMIC Transformer Models — Official Model Card & Documentation
 
 **Document Version:** 1.0.0  
 **Date:** November 8, 2026  
-**Project:** CUDA GPU Acceleration Engine (NEXORA)  
+**Project:** CUDA GPU Acceleration Engine (NANOMIMIC)  
 **Organization / Author:** CUDA GPU Acceleration Engine Contributors  
 **Primary Hardware Certified:** NVIDIA GeForce RTX 3050 Laptop GPU 6GB (Ampere SM 8.6, 20 SMs, 70W TGP)  
 **Status:** **AUTHORITATIVE MODEL DOCUMENTATION — GPT-86.8M CC-BY-4.0 AUTHORIZED FOR RELEASE | GPT-100M PILOT INTERNAL ONLY**  
@@ -11,9 +11,9 @@
 
 ## 1. Executive Model Summary
 
-This Model Card provides standardized documentation for the two autoregressive transformer model checkpoints developed and pre-trained within the **CUDA GPU Acceleration Engine (NEXORA)** platform.
+This Model Card provides standardized documentation for the two autoregressive transformer model checkpoints developed and pre-trained within the **CUDA GPU Acceleration Engine (NANOMIMIC)** platform.
 
-| Model Characteristic | Model 1: NEXORA GPT-86.8M | Model 2: NEXORA GPT-100M Pilot |
+| Model Characteristic | Model 1: NANOMIMIC GPT-86.8M | Model 2: NANOMIMIC GPT-100M Pilot |
 |---|---|---|
 | **Model Classification** | **Certified Pretrained Foundation Model** | **Exploratory Architecture Pilot (Internal Engineering Material)** |
 | **Operational Readiness** | **Production Feasible / Converged** | **Internal Feasibility Prototype (Withheld from Public Distribution)** |
@@ -39,15 +39,15 @@ This Model Card provides standardized documentation for the two autoregressive t
 
 ## 2. Model Descriptions & Architectural Specifications
 
-### 2.1 Model 1: NEXORA GPT-86.8M (Certified Production Foundation)
-`NEXORA GPT-86.8M` is a causal, decoder-only transformer language model engineered to maximize autoregressive inference throughput and numerical stability within consumer GPU memory budgets (<= 6GB VRAM).
-- **Attention Mechanism:** 12 multi-head self-attention heads with causal masking implemented via native PyTorch Scaled Dot-Product Attention (`torch.nn.functional.scaled_dot_product_attention` / `F.scaled_dot_product_attention`), leveraging PyTorch's available optimized attention backends (such as FlashAttention-2 or memory-efficient attention) rather than custom NEXORA CUDA FlashAttention kernels.
+### 2.1 Model 1: NANOMIMIC GPT-86.8M (Certified Production Foundation)
+`NANOMIMIC GPT-86.8M` is a causal, decoder-only transformer language model engineered to maximize autoregressive inference throughput and numerical stability within consumer GPU memory budgets (<= 6GB VRAM).
+- **Attention Mechanism:** 12 multi-head self-attention heads with causal masking implemented via native PyTorch Scaled Dot-Product Attention (`torch.nn.functional.scaled_dot_product_attention` / `F.scaled_dot_product_attention`), leveraging PyTorch's available optimized attention backends (such as FlashAttention-2 or memory-efficient attention) rather than custom NANOMIMIC CUDA FlashAttention kernels.
 - **Normalization & Activation:** Pre-layer normalization (`layer_norm_eps = 1e-5`) with standard Gaussian Error Linear Unit (`GELU`) activations.
 - **Weight Tying:** The input embedding matrix and the final output projection matrix share weights, reducing total parameter footprint by 1.57M parameters ($2048 \times 768$) while stabilizing output token logit representations.
 - **KV-Cache Acceleration:** Integrated key-value caching reduces sequential autoregressive generation latency to **17.68 – 18.49 ms/token** (54.1 – 56.6 tokens/sec warm throughput on mobile Ampere silicon).
 
-### 2.2 Model 2: NEXORA GPT-100M Pilot (Exploratory Architecture Prototype)
-`NEXORA GPT-100M Pilot` is an exploratory architecture checkpoint created exclusively to validate training stability, memory bounds, and gradient flow on physical RTX 3050 hardware for larger parameter configurations prior to extended pretraining campaigns.
+### 2.2 Model 2: NANOMIMIC GPT-100M Pilot (Exploratory Architecture Prototype)
+`NANOMIMIC GPT-100M Pilot` is an exploratory architecture checkpoint created exclusively to validate training stability, memory bounds, and gradient flow on physical RTX 3050 hardware for larger parameter configurations prior to extended pretraining campaigns.
 - **Pilot Configuration:** Uses an active vocabulary of 512 tokens and context length of 128 tokens, yielding 85,940,736 parameters.
 - **Target Flagship Preset:** Designed to scale to 92,133,888 parameters with an expanded 8,192 token vocabulary and 1,024 context window.
 - **Status Disclosure:** This checkpoint has been trained for only **15 optimizer steps** (**11,520** cumulative tokens across 15 steps; Step 10 `best_model.pt` snapshot recorded **7,936** `total_tokens` including evaluation alignment chunks, vs. **7,680** step budget). Its Step 10 validation loss is **5.6888** (perplexity **295.53**) and Step 15 final training loss is **5.3174**. **It does NOT produce coherent natural language text.** It is preserved solely as a technical artifact demonstrating architectural initialization and forward/backward computational viability.
@@ -92,7 +92,7 @@ Preliminary audit notes previously reported an arithmetic sum of $29 + 5 + 4 + 1
 
 ```
 +----------------------------------------------------------------------------------------------------+
-| PRETRAINING CAMPAIGN HYPERPARAMETERS (NEXORA GPT-86.8M)                                            |
+| PRETRAINING CAMPAIGN HYPERPARAMETERS (NANOMIMIC GPT-86.8M)                                        |
 +-----------------------------------+----------------------------------------------------------------+
 | Parameter                         | Specification / Empirical Value                                |
 +-----------------------------------+----------------------------------------------------------------+
@@ -197,7 +197,7 @@ To ensure bit-for-bit authenticity and detect corruption prior to loading weight
   Get-FileHash -Algorithm SHA256 checkpoints\transformer\pretraining_50m_campaign\final_model.pt
   ```
 
-### 8.3 Exploratory Pilot Checkpoint (`NEXORA GPT-100M Pilot`)
+### 8.3 Exploratory Pilot Checkpoint (`NANOMIMIC GPT-100M Pilot`)
 - **Artifact Role:** Exploratory 15-step architectural initialization prototype (partially trained).
 - **Distribution Status:** **Internal Engineering Benchmark Fixture (Withheld from Public Distribution)**. Retained locally for development validation; excluded from public release assets, download packages, and external model hubs.
 - **Relative Path:** `checkpoints/transformer/flagship_100m_pilot/best_model.pt`
@@ -214,15 +214,15 @@ To ensure bit-for-bit authenticity and detect corruption prior to loading weight
 
 > [!IMPORTANT]
 > **LEGAL NOTICE: Model weights do NOT automatically inherit open-source software licenses.**  
-> While the software source code of NEXORA is licensed under the permissive MIT License, machine learning model weight checkpoints represent distinct computational artifacts. This section documents the official licensing determination authorized by the Project Owner.
+> While the software source code of NANOMIMIC is licensed under the permissive MIT License, machine learning model weight checkpoints represent distinct computational artifacts. This section documents the official licensing determination authorized by the Project Owner.
 
 ```
 ====================================================================================================
                         MODEL WEIGHTS & SOFTWARE DUAL-REGIME LICENSING STRUCTURE
 ====================================================================================================
   PROJECT SOFTWARE SOURCE CODE:      MIT License (Copyright (c) 2026 Contributors)
-  NEXORA GPT-86.8M MODEL WEIGHTS:    Creative Commons Attribution 4.0 International (CC-BY-4.0)
-  NEXORA GPT-100M PILOT CHECKPOINT:  Internal Engineering Material (Withheld from Public Distribution)
+  NANOMIMIC GPT-86.8M MODEL WEIGHTS:    Creative Commons Attribution 4.0 International (CC-BY-4.0)
+  NANOMIMIC GPT-100M PILOT CHECKPOINT:  Internal Engineering Material (Withheld from Public Distribution)
   PRETRAINING DATASET RIGHTS:        100% Public Domain & IETF Open Standards (Unencumbered)
   THIRD-PARTY IP IN WEIGHTS:         0% (Trained from scratch; zero teacher model distillation)
   LICENSE SELECTION:                 CC-BY-4.0 (Approved by Project Owner)
@@ -233,16 +233,16 @@ To ensure bit-for-bit authenticity and detect corruption prior to loading weight
 
 ### 9.1 Software vs. Weights Separation
 1. **Software Source Code:** Governed by the root `LICENSE` file under the permissive **MIT License**. Applies to all human-written code in `backend/`, `frontend/`, `custom_kernels/`, `engine/`, `include/`, and `tests/`.
-2. **Model Weights (NEXORA GPT-86.8M):** Governed by **Creative Commons Attribution 4.0 International (CC-BY-4.0)**. Checkpoint parameter tensors (`best_model.pt`) and custom BPE tokenizer vocabulary (`bpe_vocab.json`) are licensed under CC-BY-4.0, which explicitly covers copyright and *Sui Generis Database Rights* (EU Directive 96/9/EC).
-3. **Internal Engineering Fixture (NEXORA GPT-100M Pilot):** Classified strictly as internal engineering material and permanently withheld from public distribution.
+2. **Model Weights (NANOMIMIC GPT-86.8M):** Governed by **Creative Commons Attribution 4.0 International (CC-BY-4.0)**. Checkpoint parameter tensors (`best_model.pt`) and custom BPE tokenizer vocabulary (`bpe_vocab.json`) are licensed under CC-BY-4.0, which explicitly covers copyright and *Sui Generis Database Rights* (EU Directive 96/9/EC).
+3. **Internal Engineering Fixture (NANOMIMIC GPT-100M Pilot):** Classified strictly as internal engineering material and permanently withheld from public distribution.
 
-### 9.2 NEXORA GPT-86.8M CC-BY-4.0 Attribution & Terms
+### 9.2 NANOMIMIC GPT-86.8M CC-BY-4.0 Attribution & Terms
 
 Downstream distributors of `best_model.pt`, quantized formats (`.gguf`, `.onnx`, `.safetensors`), fine-tuned weights, or applications integrating the model weights must provide attribution as specified below:
 
 #### Attribution Notice
 ```text
-NEXORA GPT-86.8M Model Weights (c) 2026 by CUDA GPU Acceleration Engine Contributors
+NANOMIMIC GPT-86.8M Model Weights (c) 2026 by CUDA GPU Acceleration Engine Contributors
 is licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0).
 To view a copy of this license, visit: https://creativecommons.org/licenses/by/4.0/
 or read the full legal text at: https://creativecommons.org/licenses/by/4.0/legalcode.txt
@@ -255,7 +255,7 @@ Pretraining Corpus: 36 Classical Literature, Historical Science & Open RFC Works
 #### Academic Citation (BibTeX)
 ```bibtex
 @misc{nexora_gpt_86m_2026,
-  title={NEXORA GPT-86.8M: An Ampere-Optimized Pretrained Decoder Transformer for Edge GPU Computing},
+  title={NANOMIMIC GPT-86.8M: An Ampere-Optimized Pretrained Decoder Transformer for Edge GPU Computing},
   author={CUDA GPU Acceleration Engine Contributors},
   year={2026},
   publisher={GitHub / Hugging Face},
@@ -278,7 +278,7 @@ tags:
 - causal-lm
 - ampere-sm86
 pipeline_tag: text-generation
-model_name: NEXORA GPT-86.8M
+model_name: NANOMIMIC GPT-86.8M
 datasets:
 - custom-public-domain-literature-rfc
 inference: true
@@ -291,7 +291,7 @@ In accordance with explicit Project Owner authorization:
 
 ```
 [X] OPTION 1: Creative Commons Attribution 4.0 International (CC-BY-4.0) — APPROVED (LICENSE SELECTION ONLY)
-    Applies to NEXORA GPT-86.8M model weights (best_model.pt).
+    Applies to NANOMIMIC GPT-86.8M model weights (best_model.pt).
     Allows unrestricted commercial and academic use, modification, and redistribution with attribution.
 
 [ ] OPTION 2: OpenRAIL-M (Responsible AI License) — NOT SELECTED
@@ -299,10 +299,10 @@ In accordance with explicit Project Owner authorization:
 [ ] OPTION 4: Non-Commercial Research Only (CC-BY-NC-4.0) — NOT SELECTED
 
 Operational Directives & Release Governance Boundary:
-1. License Selected: CC-BY-4.0 is approved as the governing license framework for NEXORA GPT-86.8M (best_model.pt).
-2. Intended Distribution: Public distribution is the intended target for NEXORA GPT-86.8M upon release.
-3. Final Release Authorization: AUTHORIZED. On November 24, 2026, the Project Owner formally granted final release authorization for the public distribution of NEXORA GPT-86.8M (best_model.pt) under CC-BY-4.0.
-4. NEXORA GPT-100M Pilot is classified as INTERNAL ENGINEERING MATERIAL and permanently WITHHELD from public release.
+1. License Selected: CC-BY-4.0 is approved as the governing license framework for NANOMIMIC GPT-86.8M (best_model.pt).
+2. Intended Distribution: Public distribution is the intended target for NANOMIMIC GPT-86.8M upon release.
+3. Final Release Authorization: AUTHORIZED. On November 24, 2026, the Project Owner formally granted final release authorization for the public distribution of NANOMIMIC GPT-86.8M (best_model.pt) under CC-BY-4.0.
+4. NANOMIMIC GPT-100M Pilot is classified as INTERNAL ENGINEERING MATERIAL and permanently WITHHELD from public release.
 5. Root software source code remains governed exclusively by the MIT License.
 6. Sole contributor declaration formally executed, approved, and adopted by Project Owner.
 ```

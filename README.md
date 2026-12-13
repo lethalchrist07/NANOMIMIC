@@ -1,4 +1,4 @@
-# NEXORA — CUDA GPU Acceleration Engine
+# NANOMIMIC — CUDA GPU Acceleration Engine
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render%20Public%20Sandbox-10B981?logo=render&logoColor=white)](https://nexora-gpu-acceleration-engine.onrender.com/)
 [![CUDA](https://img.shields.io/badge/CUDA-12.4%20%7C%2013.4-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
@@ -11,7 +11,7 @@
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![Weights License: CC BY 4.0](https://img.shields.io/badge/Model%20Weights-CC%20BY%204.0-lightgrey.svg)](MODEL_CARD.md)
 
-**NEXORA** (`v1.2.0`) is an end-to-end GPU acceleration engine, adaptive deep-learning training orchestrator, and real-time hardware observability platform engineered for **NVIDIA Ampere (SM 8.0+ / SM 8.6)** GPUs. It pairs bare-metal CUDA C++ kernels—tiled shared-memory GEMM, warp-level FP16 WMMA Tensor Core intrinsics, and fused Bias+GELU epilogues—with a custom PyTorch autograd bridge, a single-server FastAPI backend hardened for public demonstrations, and a React 18 TypeScript observability dashboard.
+**NANOMIMIC** (`v1.2.0`, formerly NEXORA) is an end-to-end GPU acceleration engine, adaptive deep-learning training orchestrator, and real-time hardware observability platform engineered for **NVIDIA Ampere (SM 8.0+ / SM 8.6)** GPUs. It pairs bare-metal CUDA C++ kernels—tiled shared-memory GEMM, warp-level FP16 WMMA Tensor Core intrinsics, and fused Bias+GELU epilogues—with a custom PyTorch autograd bridge, a single-server FastAPI backend hardened for public demonstrations, and a React 18 TypeScript observability dashboard.
 
 ---
 
@@ -154,7 +154,7 @@ Synchronized micro-transformer gradient step evaluation ($d = 768, L = 4, H = 12
 
 The orchestrator enforces GPU mutual exclusion, step-bounded runs, cooperative mid-epoch cancellation, SQLite job history tracking, and strict scientific provenance between certified models and exploratory pilots:
 
-| Parameter / Metric | NEXORA GPT-86.8M (Production Campaign) | NEXORA GPT-100M (Preset Spec) | NEXORA GPT-100M (Exploratory Pilot) |
+| Parameter / Metric | NANOMIMIC GPT-86.8M (Production Campaign) | NANOMIMIC GPT-100M (Preset Spec) | NANOMIMIC GPT-100M (Exploratory Pilot) |
 | :--- | :--- | :--- | :--- |
 | **Model Role** | Certified Pretrained Foundation Model | Full Flagship Architecture Target | Exploratory Smoke Verification (Internal Only) |
 | **Exact Parameters** | **86,825,472** | **92,133,888** | **85,940,736** (pilot vocab subset) |
@@ -338,7 +338,7 @@ Thermal Safety Boundary:            SAFE (Peak 59.09 C vs 75 C warning & demo li
 ## 12. Known Limitations
 
 - **Render Free-Tier Constraints:** The live demo runs exclusively in CPU Fallback mode (`CUDA_ENGINE_DEVICE=cpu`, `NEXORA_FORCE_FALLBACK=1`) without a physical GPU, enforces Render's 512 MB RAM ceiling, sleeps after ~15 minutes of inactivity (causing cold-start latency on wake), and uses ephemeral filesystem storage (SQLite state resets on redeploy/restart).
-- **Pretrained Weights Excluded from Git / Docker:** Large `.pt` foundation checkpoints (`NEXORA GPT-86.8M` and internal pilot weights) exceed standard Git/free-tier container budgets and are gitignored/excluded from the Render image (`checkpoints/test_checkpoint.pt` is bundled for deployment smoke verification).
+- **Pretrained Weights Excluded from Git / Docker:** Large `.pt` foundation checkpoints (`NANOMIMIC GPT-86.8M` and internal pilot weights) exceed standard Git/free-tier container budgets and are gitignored/excluded from the Render image (`checkpoints/test_checkpoint.pt` is bundled for deployment smoke verification).
 - **Owner Mode Disabled by Default on Render:** `POST /api/auth/session` intentionally fails closed with HTTP `503` until `CUDA_ENGINE_OWNER_KEY` and `CUDA_ENGINE_SESSION_SECRET` are explicitly added in the Render Dashboard.
 - **Single-Worker Architecture:** In-memory session revocation and rate-limit counters require `WEB_CONCURRENCY=1` (`--workers 1`).
 - **Native CUDA Kernel Scope:** Custom bare-metal `.cu` kernels target NVIDIA Ampere SM 8.0+ on local Windows/Linux toolchains (CUDA 12.0+ and MSVC 14.38+ / GCC 11+); cloud containers without GPUs automatically use the CPU fallback execution path.
@@ -356,11 +356,11 @@ Thermal Safety Boundary:            SAFE (Peak 59.09 C vs 75 C warning & demo li
 
 ## 14. License
 
-NEXORA maintains explicit, separated licensing for software code vs. trained neural network weights:
+NANOMIMIC maintains explicit, separated licensing for software code vs. trained neural network weights:
 
 - **Software Source Code, Custom CUDA Kernels, Backend & Dashboard UI:** Licensed under the **[MIT License](LICENSE)** (Copyright © 2026 CUDA GPU Acceleration Engine Contributors).
-- **NEXORA GPT-86.8M Pretrained Model Weights:** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)** — see [MODEL_CARD.md](MODEL_CARD.md) for attribution and distribution scope.
-- **NEXORA GPT-100M Exploratory Pilot Weights:** Internal engineering benchmark fixture withheld from public distribution.
+- **NANOMIMIC GPT-86.8M Pretrained Model Weights:** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)** — see [MODEL_CARD.md](MODEL_CARD.md) for attribution and distribution scope.
+- **NANOMIMIC GPT-100M Exploratory Pilot Weights:** Internal engineering benchmark fixture withheld from public distribution.
 - **Third-Party & Trademark Notices:** See [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). This project is independently developed and is neither sponsored, endorsed, nor certified by NVIDIA Corporation.
 
 ---
