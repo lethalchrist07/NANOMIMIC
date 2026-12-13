@@ -32,7 +32,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
       id: 'CPU_NATIVE',
       label: 'CPU Native',
       sublabel: 'PyTorch CPU Engine (Baseline Reference)',
-      icon: <Cpu className="w-4 h-4 text-[#A6ADB7]" />,
+      icon: <Cpu className="w-4 h-4 text-[#AEB7C2]" />,
     },
     {
       id: 'GPU_NATIVE',
@@ -44,7 +44,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
       id: 'GPU_CUSTOM',
       label: 'GPU Custom CUDA',
       sublabel: 'Handcrafted CUDA Autograd Kernels',
-      icon: <Zap className="w-4 h-4 text-[#76B900]" />,
+      icon: <Zap className="w-4 h-4 text-[#00C8A0]" />,
       requiresCustomCuda: true,
     },
   ];
@@ -53,7 +53,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     <div className="space-y-4">
       {/* 1. Model Architecture Selection */}
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-[#A6ADB7] font-sans mb-2">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[#AEB7C2] font-sans mb-2">
           1. Select Model Architecture
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -67,8 +67,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   disabled ? 'opacity-50 cursor-not-allowed' : ''
                 } ${
                   isSelected
-                    ? 'bg-[#76B900]/10 border-[#76B900]/40'
-                    : 'bg-[#121519] hover:bg-[#20242A] border-[#30353D] hover:border-[#76B900]/30'
+                    ? 'bg-[#00C8A0]/10 border-[#00C8A0]/40'
+                    : 'bg-[#121519] hover:bg-[#1E252D] border-[#272F38] hover:border-[#00C8A0]/30'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -76,42 +76,42 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     <div
                       className={`p-2 rounded-lg ${
                         isSelected
-                          ? 'bg-[#76B900]/20 text-[#76B900]'
-                          : 'bg-[#171A1F] text-[#A6ADB7] border border-[#30353D]'
+                          ? 'bg-[#00C8A0]/20 text-[#00C8A0]'
+                          : 'bg-[#171C22] text-[#AEB7C2] border border-[#272F38]'
                       }`}
                     >
                       <Box className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-[#F5F5F4] tracking-tight font-sans">
+                      <h4 className="text-sm font-bold text-[#E5E7EB] tracking-tight font-sans">
                         {m.name}
                       </h4>
-                      <span className="text-[11px] font-mono text-[#A6ADB7]">
+                      <span className="text-[11px] font-mono text-[#AEB7C2]">
                         {m.dataset}
                       </span>
                     </div>
                   </div>
                   {isSelected && (
-                    <CheckCircle2 className="w-4 h-4 text-[#76B900] flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#00C8A0] flex-shrink-0" />
                   )}
                 </div>
 
-                <p className="text-xs text-[#A6ADB7] font-sans mt-2 line-clamp-2">
+                <p className="text-xs text-[#AEB7C2] font-sans mt-2 line-clamp-2">
                   {m.description}
                 </p>
 
                 {/* Specs Pill Summary */}
-                <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-[#30353D] text-[10px] font-mono">
-                  <span className="px-2 py-0.5 rounded bg-[#171A1F] text-[#A6ADB7] border border-[#30353D]">
+                <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-[#272F38] text-[10px] font-mono">
+                  <span className="px-2 py-0.5 rounded bg-[#171C22] text-[#AEB7C2] border border-[#272F38]">
                     {(m.parameters / 1e6).toFixed(2)}M params
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#171A1F] text-[#A6ADB7] border border-[#30353D]">
+                  <span className="px-2 py-0.5 rounded bg-[#171C22] text-[#AEB7C2] border border-[#272F38]">
                     {m.task === 'CausalLanguageModeling' || m.model_id.includes('transformer')
                       ? '1,024 Vocab'
                       : `${m.classes} classes`}
                   </span>
                   {m.custom_cuda_supported ? (
-                    <span className="px-2 py-0.5 rounded bg-[#76B900]/10 text-[#76B900] border border-[#76B900]/30 font-medium">
+                    <span className="px-2 py-0.5 rounded bg-[#00C8A0]/10 text-[#00C8A0] border border-[#00C8A0]/30 font-medium">
                       Custom CUDA Ready
                     </span>
                   ) : (
@@ -128,7 +128,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
 
       {/* 2. Execution Backend Selection */}
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-[#A6ADB7] font-sans mb-2">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-[#AEB7C2] font-sans mb-2">
           2. Select Execution Engine
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -148,10 +148,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 }}
                 className={`relative p-3.5 rounded-xl border transition-all cursor-pointer ${
                   !isSupported || disabled
-                    ? 'opacity-40 cursor-not-allowed bg-[#08090B] border-[#30353D]'
+                    ? 'opacity-40 cursor-not-allowed bg-[#080A0D] border-[#272F38]'
                     : isSelected
-                    ? 'bg-[#76B900]/10 border-[#76B900]/40'
-                    : 'bg-[#121519] hover:bg-[#20242A] border-[#30353D] hover:border-[#76B900]/30'
+                    ? 'bg-[#00C8A0]/10 border-[#00C8A0]/40'
+                    : 'bg-[#121519] hover:bg-[#1E252D] border-[#272F38] hover:border-[#00C8A0]/30'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -159,22 +159,22 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     <div
                       className={`p-1.5 rounded-lg ${
                         isSelected
-                          ? 'bg-[#76B900]/20 text-[#76B900]'
-                          : 'bg-[#171A1F] text-[#A6ADB7] border border-[#30353D]'
+                          ? 'bg-[#00C8A0]/20 text-[#00C8A0]'
+                          : 'bg-[#171C22] text-[#AEB7C2] border border-[#272F38]'
                       }`}
                     >
                       {b.icon}
                     </div>
-                    <span className="text-sm font-bold text-[#F5F5F4] font-mono">
+                    <span className="text-sm font-bold text-[#E5E7EB] font-mono">
                       {b.id}
                     </span>
                   </div>
                   {isSelected && (
-                    <CheckCircle2 className="w-4 h-4 text-[#76B900] flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#00C8A0] flex-shrink-0" />
                   )}
                 </div>
 
-                <div className="text-xs text-[#A6ADB7] font-sans mt-1.5 font-medium">
+                <div className="text-xs text-[#AEB7C2] font-sans mt-1.5 font-medium">
                   {b.label}
                 </div>
                 <p className="text-[11px] text-[#6B7280] font-sans mt-0.5 line-clamp-1">

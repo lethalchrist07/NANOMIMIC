@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SectionTab } from '../types/navigation';
 import { HealthResponse } from '../types/api';
+import { NanomimicEmblem, NanomimicWordmark } from './brand/NanomimicBrand';
 
 interface SidebarProps {
   activeTab: SectionTab;
@@ -56,27 +57,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       id="app-sidebar"
-      className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-[#0D0F12] border-r border-[#30353D] transition-all duration-300 ease-in-out select-none ${
+      className={`fixed inset-y-0 left-0 z-40 flex flex-col glass-nav-cinematic border-r border-white/10 transition-all duration-300 ease-in-out select-none ${
         collapsed ? 'w-20' : 'w-72'
       }`}
     >
       {/* Top Branding Section */}
-      <div className="flex items-center justify-between h-16 px-4 border-b border-[#30353D] bg-[#0D0F12]">
-        <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-9 h-9 rounded-lg bg-[#171A1F] flex items-center justify-center shrink-0 border border-[#30353D] shadow-sm">
-            <Cpu className="w-5 h-5 text-[#76B900]" />
+      <div className={`flex items-center h-16 border-b border-white/10 bg-black/20 ${
+        collapsed ? 'justify-center gap-1 px-2' : 'justify-between px-4'
+      }`}>
+        <div className="flex items-center gap-3 overflow-hidden min-w-0">
+          <div className={`rounded-lg bg-[#171C22] flex items-center justify-center shrink-0 border border-[#00C8A0]/30 shadow-[0_0_16px_rgba(0, 200, 160,0.12)] ${
+            collapsed ? 'w-8 h-8' : 'w-9 h-9'
+          }`}>
+            <NanomimicEmblem className={collapsed ? 'w-5 h-5' : 'w-6 h-6'} />
           </div>
           {!collapsed && (
             <div className="flex flex-col min-w-0 animate-fadeIn">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm tracking-tight text-[#F5F5F4] truncate font-sans">
-                  CUDA ENGINE
-                </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#76B900]/10 text-[#8ED11A] font-medium border border-[#76B900]/25">
-                  {health?.version ? `v${health.version}` : 'v1.0.0'}
+                <NanomimicWordmark className="h-3.5 w-auto shrink-0" />
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00C8A0]/10 text-[#00C8A0] font-medium border border-[#00C8A0]/25">
+                  {health?.version ? `v${health.version}` : 'v1.2.0'}
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-[#A6ADB7] truncate">
+              <span className="text-[11px] font-mono text-[#AEB7C2] truncate mt-0.5">
                 Ampere SM 8.6 • 6GB
               </span>
             </div>
@@ -87,9 +90,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={onToggleCollapse}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="p-1.5 rounded-md text-[#A6ADB7] hover:text-[#F5F5F4] hover:bg-[#20242A] border border-transparent hover:border-[#30353D] transition-all cursor-pointer"
+          className="p-1 rounded-md text-[#AEB7C2] hover:text-[#E5E7EB] hover:bg-white/10 border border-transparent hover:border-white/15 transition-all cursor-pointer shrink-0"
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {collapsed ? <ChevronRight className="w-4 h-4" aria-hidden="true" /> : <ChevronLeft className="w-4 h-4" aria-hidden="true" />}
         </button>
       </div>
 
@@ -103,28 +106,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
             title={collapsed ? showcaseItem.label : undefined}
             className={`w-full group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium font-sans transition-all duration-200 cursor-pointer text-left ${
               activeTab === showcaseItem.id
-                ? 'bg-gradient-to-r from-[#76B900]/20 via-[#76B900]/10 to-transparent text-[#F5F5F4] font-semibold border border-[#76B900]/40 shadow-sm shadow-[#76B900]/10'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4] hover:bg-[#20242A] border border-[#30353D]/50 hover:border-[#76B900]/30'
+                ? 'bg-gradient-to-r from-[#00C8A0]/20 via-[#00C8A0]/10 to-transparent text-[#E5E7EB] font-semibold border border-[#00C8A0]/40 shadow-sm shadow-[#00C8A0]/10'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB] hover:bg-[#1E252D] border border-[#272F38]/50 hover:border-[#00C8A0]/30'
             }`}
           >
             {activeTab === showcaseItem.id && (
-              <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#76B900] rounded-r shadow-[0_0_8px_rgba(118,185,0,0.5)] transition-all" />
+              <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#00C8A0] rounded-r shadow-[0_0_8px_rgba(0, 200, 160,0.5)] transition-all" />
             )}
             <Sparkles
+              aria-hidden="true"
               className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                 activeTab === showcaseItem.id
-                  ? 'text-[#76B900]'
-                  : 'text-[#76B900] group-hover:text-[#8ED11A]'
+                  ? 'text-[#00C8A0]'
+                  : 'text-[#00C8A0] group-hover:text-[#00C8A0]'
               }`}
             />
             {!collapsed && (
               <div className="flex items-center justify-between w-full min-w-0">
                 <span className="truncate font-semibold tracking-tight">{showcaseItem.label}</span>
                 <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#76B900]/15 text-[#8ED11A] font-medium border border-[#76B900]/25">
+                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#00C8A0]/15 text-[#00C8A0] font-medium border border-[#00C8A0]/25">
                     {showcaseItem.badge}
                   </span>
-                  <span className="text-[10px] font-mono text-[#7A828E] group-hover:text-[#A6ADB7]">
+                  <span className="text-[10px] font-mono text-[#8B929C] group-hover:text-[#AEB7C2]">
                     [0]
                   </span>
                 </div>
@@ -134,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {!collapsed && (
-          <div className="px-3 pt-2 pb-1.5 text-[10px] font-mono uppercase font-semibold text-[#7A828E] tracking-wider border-t border-[#30353D]">
+          <div className="px-3 pt-2 pb-1.5 text-[10px] font-mono uppercase font-semibold text-[#8B929C] tracking-wider border-t border-[#272F38]">
             Engineering Workspace
           </div>
         )}
@@ -151,20 +155,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
               title={collapsed ? item.label : undefined}
               className={`w-full group relative flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans transition-all duration-200 cursor-pointer text-left ${
                 isActive
-                  ? 'bg-[#76B900]/10 text-[#F5F5F4] font-semibold border border-[#76B900]/30 shadow-[0_0_12px_rgba(118,185,0,0.06)]'
-                  : 'text-[#A6ADB7] hover:text-[#F5F5F4] hover:bg-[#20242A] border border-transparent'
+                  ? 'bg-[#00C8A0]/10 text-[#E5E7EB] font-semibold border border-[#00C8A0]/30 shadow-[0_0_12px_rgba(0, 200, 160,0.06)]'
+                  : 'text-[#AEB7C2] hover:text-[#E5E7EB] hover:bg-[#1E252D] border border-transparent'
               }`}
             >
               {/* Active left indicator line */}
               {isActive && (
-                <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[#76B900] rounded-r shadow-[0_0_8px_rgba(118,185,0,0.5)] transition-all" />
+                <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[#00C8A0] rounded-r shadow-[0_0_8px_rgba(0, 200, 160,0.5)] transition-all" />
               )}
 
               <Icon
+                aria-hidden="true"
                 className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                   isActive
-                    ? 'text-[#76B900]'
-                    : 'text-[#A6ADB7] group-hover:text-[#F5F5F4]'
+                    ? 'text-[#00C8A0]'
+                    : 'text-[#AEB7C2] group-hover:text-[#E5E7EB]'
                 }`}
               />
 
@@ -175,13 +180,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {item.badge && (
                       <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded ${
                         isActive 
-                          ? 'bg-[#76B900]/15 text-[#8ED11A] font-medium' 
-                          : 'bg-[#20242A] text-[#A6ADB7] border border-[#30353D]'
+                          ? 'bg-[#00C8A0]/15 text-[#00C8A0] font-medium' 
+                          : 'bg-[#1E252D] text-[#AEB7C2] border border-[#272F38]'
                       }`}>
                         {item.badge}
                       </span>
                     )}
-                    <span className="text-[10px] font-mono text-[#7A828E] group-hover:text-[#A6ADB7]">
+                    <span className="text-[10px] font-mono text-[#8B929C] group-hover:text-[#AEB7C2]">
                       [{item.num}]
                     </span>
                   </div>
@@ -193,30 +198,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Hardware & Backend Status Footer */}
-      <div className="p-3 border-t border-[#30353D] bg-[#0D0F12] space-y-2">
+      <div className="p-3 border-t border-white/10 bg-black/20 space-y-2">
         {!collapsed ? (
-          <div className="p-2.5 rounded-lg bg-[#171A1F] border border-[#30353D] space-y-2">
+          <div className="p-2.5 rounded-lg bg-[#171C22]/90 border border-white/10 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase text-[#A6ADB7] font-medium tracking-wider">
+              <span className="text-[10px] font-mono uppercase text-[#AEB7C2] font-medium tracking-wider">
                 Target GPU
               </span>
-              <span className="flex items-center gap-1.5 text-[10px] font-mono text-[#76B900]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#76B900] shadow-[0_0_6px_rgba(118,185,0,0.5)]" />
+              <span className="flex items-center gap-1.5 text-[10px] font-mono text-[#00C8A0]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00C8A0] shadow-[0_0_6px_rgba(0, 200, 160,0.6)]" />
                 Active
               </span>
             </div>
-            <p className="text-xs font-medium text-[#F5F5F4] truncate font-sans" title={gpuName}>
+            <p className="text-xs font-medium text-[#E5E7EB] truncate font-sans" title={gpuName}>
               {gpuName}
             </p>
-            <div className="flex items-center justify-between pt-1.5 border-t border-[#30353D] text-[11px] font-mono">
-              <span className="text-[#A6ADB7] flex items-center gap-1.5">
-                <Server className="w-3 h-3 text-[#70D6C2]" />
+            <div className="flex items-center justify-between pt-1.5 border-t border-white/10 text-[11px] font-mono">
+              <span className="text-[#AEB7C2] flex items-center gap-1.5">
+                <Server className="w-3.5 h-3.5 text-[#00C8A0] shrink-0" aria-hidden="true" />
                 FastAPI
               </span>
               {healthError ? (
                 <span className="text-[#FB7185] font-medium">Offline</span>
               ) : health ? (
-                <span className="text-[#76B900] font-medium">Online</span>
+                <span className="text-[#00C8A0] font-medium">Online</span>
               ) : (
                 <span className="text-[#FBBF24]">Polling...</span>
               )}
@@ -224,11 +229,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 py-1">
-            <div 
-              title={`GPU: ${gpuName} • FastAPI Online`}
-              className="w-8 h-8 rounded-md bg-[#171A1F] border border-[#30353D] flex items-center justify-center text-[#70D6C2]"
+            <div
+              title={`GPU: ${gpuName} • FastAPI ${healthError ? 'Offline' : health ? 'Online' : 'Polling'}`}
+              className="w-8 h-8 rounded-md bg-[#171C22] border border-white/10 flex items-center justify-center text-[#00C8A0]"
             >
-              <Server className="w-4 h-4" />
+              <Server className="w-4 h-4 shrink-0" aria-hidden="true" />
             </div>
           </div>
         )}

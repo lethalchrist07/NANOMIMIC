@@ -41,15 +41,15 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#4ADE80]/10 text-[#4ADE80] border border-[#4ADE80]/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#00C8A0]/10 text-[#00C8A0] border border-[#00C8A0]/30">
             <CheckCircle2 className="w-3 h-3" />
             COMPLETED
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#76B900]/10 text-[#76B900] border border-[#76B900]/30 animate-pulse">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#76B900]" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#00C8A0]/10 text-[#00C8A0] border border-[#00C8A0]/30 animate-pulse">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00C8A0]" />
             RUNNING
           </span>
         );
@@ -67,7 +67,7 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
         );
       case 'CANCELLED':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#121519] text-[#A6ADB7] border border-[#30353D]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#121519] text-[#AEB7C2] border border-[#272F38]">
             <StopCircle className="w-3 h-3" />
             CANCELLED
           </span>
@@ -87,20 +87,20 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
           </span>
         );
       default:
-        return <span className="text-[10px] font-mono text-[#A6ADB7]">{status}</span>;
+        return <span className="text-[10px] font-mono text-[#AEB7C2]">{status}</span>;
     }
   };
 
   return (
-    <div className="bg-[#171A1F] p-5 sm:p-6 rounded-2xl border border-[#30353D] space-y-4 interactive-card">
+    <div className="glass-card-cinematic p-5 sm:p-6 rounded-2xl space-y-4 interactive-card">
       {/* Header and Filter Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#30353D]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <History className="w-5 h-5 text-[#76B900]" />
-          <h3 className="text-base font-bold text-[#F5F5F4] tracking-tight font-sans">
+          <History className="w-5 h-5 text-[#00C8A0] shrink-0" aria-hidden="true" />
+          <h3 className="text-base font-bold text-[#E5E7EB] tracking-tight font-sans">
             Training Experiment History
           </h3>
-          <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#121519] text-[#A6ADB7] border border-[#30353D]">
+          <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#0E1217] text-[#AEB7C2] border border-white/10">
             {filteredJobs.length} {filteredJobs.length === 1 ? 'Job' : 'Jobs'}
           </span>
         </div>
@@ -110,7 +110,7 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg bg-[#121519] border border-[#30353D] text-xs font-mono text-[#F5F5F4] focus:outline-none cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-[#121519] border border-[#272F38] text-xs font-mono text-[#E5E7EB] focus:outline-none cursor-pointer"
           >
             <option value="ALL">Status: All</option>
             <option value="COMPLETED">Completed</option>
@@ -125,7 +125,7 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
           <select
             value={backendFilter}
             onChange={(e) => setBackendFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg bg-[#121519] border border-[#30353D] text-xs font-mono text-[#F5F5F4] focus:outline-none cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-[#121519] border border-[#272F38] text-xs font-mono text-[#E5E7EB] focus:outline-none cursor-pointer"
           >
             <option value="ALL">Backend: All</option>
             <option value="CPU_NATIVE">CPU_NATIVE</option>
@@ -137,10 +137,10 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
           <button
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-1.5 rounded-lg bg-[#121519] hover:bg-[#20242A] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D] transition-all cursor-pointer"
+            className="p-1.5 rounded-lg bg-[#121519] hover:bg-[#1E252D] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38] transition-all cursor-pointer"
             title="Refresh Jobs"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#76B900]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#00C8A0]' : ''}`} />
           </button>
         </div>
       </div>
@@ -149,8 +149,8 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
       {filteredJobs.length === 0 ? (
         <div className="py-12 text-center space-y-2">
           <History className="w-8 h-8 text-[#6B7280] mx-auto" />
-          <p className="text-sm font-semibold text-[#F5F5F4] font-sans">No training jobs recorded</p>
-          <p className="text-xs text-[#A6ADB7] font-sans">
+          <p className="text-sm font-semibold text-[#E5E7EB] font-sans">No training jobs recorded</p>
+          <p className="text-xs text-[#AEB7C2] font-sans">
             Launch a training job above to start tracking real model runs in SQLite.
           </p>
         </div>
@@ -158,7 +158,7 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead>
-              <tr className="border-b border-[#30353D] text-[#A6ADB7] font-sans">
+              <tr className="border-b border-[#272F38] text-[#AEB7C2] font-sans">
                 <th className="py-2.5 px-3">Job ID</th>
                 <th className="py-2.5 px-3">Model</th>
                 <th className="py-2.5 px-3">Backend</th>
@@ -170,7 +170,7 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
                 <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30353D]">
+            <tbody className="divide-y divide-[#272F38]">
               {filteredJobs.map((j) => {
                 const isSelected = j.job_id === selectedJobId;
                 const m = j.metrics || {};
@@ -184,24 +184,24 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
                     key={j.job_id}
                     className={`transition-colors ${
                       isSelected
-                        ? 'bg-[#76B900]/10 border-l-2 border-l-[#76B900]'
+                        ? 'bg-[#00C8A0]/10 border-l-2 border-l-[#00C8A0]'
                         : 'hover:bg-[#121519]'
                     }`}
                   >
-                    <td className="py-2.5 px-3 font-bold text-[#F5F5F4] whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-bold text-[#E5E7EB] whitespace-nowrap">
                       {j.job_id}
                     </td>
-                    <td className="py-2.5 px-3 text-[#A6ADB7] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-[#AEB7C2] whitespace-nowrap">
                       {j.model_name}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <span
                         className={`font-semibold ${
                           j.backend === 'GPU_CUSTOM'
-                            ? 'text-[#76B900]'
+                            ? 'text-[#00C8A0]'
                             : j.backend === 'GPU_NATIVE'
                             ? 'text-[#70D6C2]'
-                            : 'text-[#A6ADB7]'
+                            : 'text-[#AEB7C2]'
                         }`}
                       >
                         {j.backend}
@@ -210,33 +210,33 @@ export const TrainingHistoryTable: React.FC<TrainingHistoryTableProps> = ({
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       {renderStatus(j.status)}
                     </td>
-                    <td className="py-2.5 px-3 text-[#A6ADB7] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-[#AEB7C2] whitespace-nowrap">
                       {j.epochs} ep ({j.batch_size} bs)
                     </td>
-                    <td className="py-2.5 px-3 text-[#F5F5F4] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-[#E5E7EB] whitespace-nowrap">
                       {loss !== undefined ? loss.toFixed(4) : '--'}
                     </td>
                     <td className="py-2.5 px-3 text-[#70D6C2] font-semibold whitespace-nowrap">
                       {acc !== undefined ? `${acc.toFixed(2)}%` : '--'}
                     </td>
-                    <td className="py-2.5 px-3 text-[#A6ADB7] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-[#AEB7C2] whitespace-nowrap">
                       {wallTime !== undefined ? `${wallTime.toFixed(2)}s` : '--'}
                     </td>
                     <td className="py-2.5 px-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => onSelectJob(j)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#121519] hover:bg-[#20242A] text-[#F5F5F4] border border-[#30353D] transition-all cursor-pointer text-[11px] font-sans"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#121519] hover:bg-[#1E252D] text-[#E5E7EB] border border-[#272F38] transition-all cursor-pointer text-[11px] font-sans"
                           title="Inspect Job"
                         >
-                          <Eye className="w-3 h-3 text-[#76B900]" />
+                          <Eye className="w-3 h-3 text-[#00C8A0]" />
                           <span>View</span>
                         </button>
 
                         {j.checkpoint_path && (
                           <button
                             onClick={() => onViewCheckpoints(j.job_id)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#76B900]/10 hover:bg-[#76B900]/20 text-[#76B900] border border-[#76B900]/30 transition-all cursor-pointer text-[11px] font-sans"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#00C8A0]/10 hover:bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/30 transition-all cursor-pointer text-[11px] font-sans"
                             title="Inspect Saved Checkpoint"
                           >
                             <HardDrive className="w-3 h-3" />

@@ -8,80 +8,99 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Restrained Near-Black & Charcoal Interface
+        // 70% Obsidian Black & Gunmetal Surface Architecture
         carbon: {
-          DEFAULT: '#08090B', // Deep Black main background
-          black: '#08090B',
-          sidebar: '#0D0F12', // Sidebar & Header background
-          deep: '#050607',
+          DEFAULT: '#080A0D',
+          black: '#080A0D',
+          sidebar: '#0E1217',
+          deep: '#050709',
         },
         graphite: {
-          DEFAULT: '#171A1F', // Main cards & panels
-          surface: '#171A1F',
-          elevated: '#20242A', // Elevated cards / modals
-          hover: '#252A32',
+          DEFAULT: '#171C22',
+          surface: '#171C22',
+          elevated: '#1E252D',
+          hover: '#242C36',
         },
-        // Restrained Official NVIDIA Green Palette
+        // 20% Titanium Silver, Platinum & Steel Grey
+        titanium: {
+          light: '#E5E7EB',
+          DEFAULT: '#AEB7C2',
+          dark: '#8B929C',
+        },
+        platinum: {
+          DEFAULT: '#E5E7EB',
+          muted: '#C8CFD8',
+        },
+        steel: {
+          DEFAULT: '#8B929C',
+        },
+        // 10% Emerald Accent + Legacy Aliases Mapped Cleanly
+        emeraldAccent: {
+          light: '#1ADBB3',
+          DEFAULT: '#00C8A0',
+          dark: '#008F72',
+        },
         nvidia: {
-          light: '#8ED11A',   // NVIDIA Green light highlight
-          highlight: '#8ED11A',
-          DEFAULT: '#76B900', // Signature NVIDIA Green
-          dark: '#5B8F00',    // Deeper NVIDIA Green
-          dim: 'rgba(118, 185, 0, 0.12)',
-          subtle: 'rgba(118, 185, 0, 0.05)',
+          light: '#AEB7C2',
+          bright: '#E5E7EB',
+          highlight: '#00C8A0',
+          DEFAULT: '#00C8A0',
+          dark: '#008F72',
+          dim: 'rgba(0, 200, 160, 0.12)',
+          subtle: 'rgba(174, 183, 194, 0.08)',
+          glow: 'rgba(0, 200, 160, 0.24)',
         },
-        // Legacy copper alias mapped to NVIDIA Green
         copper: {
-          light: '#8ED11A',
-          highlight: '#8ED11A',
-          DEFAULT: '#76B900',
-          dark: '#5B8F00',
-          dim: 'rgba(118, 185, 0, 0.12)',
-          subtle: 'rgba(118, 185, 0, 0.05)',
+          light: '#E5E7EB',
+          highlight: '#AEB7C2',
+          DEFAULT: '#00C8A0',
+          dark: '#008F72',
+          dim: 'rgba(0, 200, 160, 0.12)',
+          subtle: 'rgba(174, 183, 194, 0.08)',
         },
         teal: {
-          light: '#8CE0CF',
-          DEFAULT: '#70D6C2', // Soft Teal secondary for non-blue telemetry
-          dark: '#52BFA9',
-          dim: 'rgba(112, 214, 194, 0.12)',
-          subtle: 'rgba(112, 214, 194, 0.05)',
+          light: '#1ADBB3',
+          DEFAULT: '#00C8A0',
+          dark: '#008F72',
+          dim: 'rgba(0, 200, 160, 0.12)',
+          subtle: 'rgba(0, 200, 160, 0.06)',
         },
         dark: {
-          bg: '#08090B',         // Deep Black Main background
-          surface: '#0D0F12',    // Sidebar & Top header background
-          card: '#171A1F',       // Main cards (Graphite)
-          elevated: '#20242A',   // Elevated panels / inner cards
-          input: '#121519',      // Input backgrounds
-          border: '#30353D',     // Hairline subtle borders
-          cardHover: '#252A32',  // Hover background
-          borderLight: '#3E444E',
+          bg: '#080A0D',
+          surface: '#0E1217',
+          card: '#171C22',
+          elevated: '#1E252D',
+          input: '#101419',
+          border: '#272F38',
+          cardHover: '#242C36',
+          borderLight: '#36414E',
         },
         text: {
-          primary: '#F5F5F4',    // Soft White primary text
-          secondary: '#A6ADB7',  // Refined Secondary text
-          muted: '#7A828E',      // Muted helper text
+          primary: '#E5E7EB',
+          secondary: '#AEB7C2',
+          muted: '#8B929C',
         },
         status: {
-          success: '#76B900',    // NVIDIA Green
+          success: '#00C8A0',
           warning: '#FBBF24',
           error: '#FB7185',
         },
-        // Functional telemetry accents
         telemetry: {
-          green: '#76B900',
-          teal: '#70D6C2',
-          copper: '#76B900',
+          green: '#00C8A0',
+          teal: '#AEB7C2',
+          copper: '#E5E7EB',
           amber: '#FBBF24',
           rose: '#FB7185',
         },
         obsidian: {
-          800: '#252A32',
-          850: '#171A1F',
-          900: '#0D0F12',
-          950: '#08090B',
+          800: '#1E252D',
+          850: '#171C22',
+          900: '#0E1217',
+          950: '#080A0D',
         },
       },
       fontFamily: {
+        display: ['"Space Grotesk"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'sans-serif'],
         mono: ['"JetBrains Mono"', '"Fira Code"', 'Consolas', '"Courier New"', 'monospace'],
       },

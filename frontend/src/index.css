@@ -4,95 +4,206 @@
 
 :root {
   color-scheme: dark;
-  --bg-carbon: #08090B;
-  --bg-sidebar: #0D0F12;
-  --bg-graphite: #171A1F;
-  --bg-elevated: #20242A;
-  --bg-input: #121519;
-  --border-subtle: #30353D;
-  --color-nvidia: #76B900;
-  --color-nvidia-highlight: #8ED11A;
-  --color-copper: #76B900;
-  --color-copper-highlight: #8ED11A;
-  --color-teal: #70D6C2;
-  --text-primary: #F5F5F4;
-  --text-secondary: #A6ADB7;
-  --text-muted: #7A828E;
+  --bg-carbon: #080A0D;
+  --bg-sidebar: #0E1217;
+  --bg-graphite: #171C22;
+  --bg-elevated: #1E252D;
+  --bg-input: #101419;
+  --border-subtle: rgba(174, 183, 194, 0.12);
+  --color-titanium: #AEB7C2;
+  --color-platinum: #E5E7EB;
+  --color-steel: #8B929C;
+  --color-emerald: #00C8A0;
+  --color-nvidia: #00C8A0;
+  --color-nvidia-highlight: #AEB7C2;
+  --color-nvidia-bright: #E5E7EB;
+  --color-copper: #00C8A0;
+  --color-copper-highlight: #AEB7C2;
+  --color-teal: #00C8A0;
+  --text-primary: #E5E7EB;
+  --text-secondary: #AEB7C2;
+  --text-muted: #8B929C;
+
+  /* Dynamic GPU Hero Atmosphere Variables (70% Obsidian/Gunmetal + 20% Titanium + 10% Emerald) */
+  --gpu-bg-inner: #171C22;
+  --gpu-bg-mid: #0D1117;
+  --gpu-bg-outer: #080A0D;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: #08090B;
-  color: #F5F5F4;
-  overflow-x: hidden;
+  background-color: #080A0D;
+  color: #E5E7EB;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Base Panel Styling: Deep Black & Graphite #171A1F with #30353D border */
+/* Dynamic GPU Hero Stage Radial Atmosphere */
+.gpu-hero-stage {
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 44%, var(--gpu-bg-inner) 0%, var(--gpu-bg-mid) 46%, var(--gpu-bg-outer) 96%);
+  transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Controlled Gunmetal & Titanium Glassmorphism Surfaces */
+.glass-nav-cinematic {
+  background: rgba(14, 18, 23, 0.80);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(174, 183, 194, 0.14);
+  box-shadow:
+    0 20px 50px -12px rgba(0, 0, 0, 0.88),
+    0 0 28px -10px rgba(0, 200, 160, 0.12),
+    inset 0 1px 0 rgba(229, 231, 235, 0.10);
+}
+
+.glass-card-cinematic {
+  background: linear-gradient(180deg, rgba(23, 28, 34, 0.88) 0%, rgba(12, 16, 21, 0.94) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(174, 183, 194, 0.12);
+  box-shadow:
+    0 18px 44px -16px rgba(0, 0, 0, 0.86),
+    inset 0 1px 0 rgba(229, 231, 235, 0.08);
+  transition: border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card-cinematic:hover {
+  border-color: rgba(174, 183, 194, 0.28);
+  box-shadow:
+    0 20px 48px -14px rgba(0, 0, 0, 0.90),
+    0 0 24px -8px rgba(0, 200, 160, 0.14),
+    inset 0 1px 0 rgba(229, 231, 235, 0.14);
+}
+
+/* Mouse-Responsive Specular Titanium Spotlight Surface */
+.spotlight-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(174, 183, 194, 0.10),
+    rgba(0, 200, 160, 0.04) 40%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-surface:hover::before {
+  opacity: 1;
+}
+
+/* Base Panel Styling: Obsidian Black & Gunmetal with Titanium Silver Hairlines */
 .glass-panel {
-  background-color: #171A1F;
-  border: 1px solid #30353D;
-  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.6);
-  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(180deg, rgba(23, 28, 34, 0.90) 0%, rgba(12, 16, 21, 0.96) 100%);
+  border: 1px solid rgba(174, 183, 194, 0.11);
+  box-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(229, 231, 235, 0.06);
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-panel-glow {
-  background-color: #171A1F;
-  border: 1px solid rgba(118, 185, 0, 0.35);
-  box-shadow: 0 4px 16px -2px rgba(118, 185, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, rgba(23, 28, 34, 0.94) 0%, rgba(11, 15, 20, 0.98) 100%);
+  border: 1px solid rgba(0, 200, 160, 0.34);
+  box-shadow:
+    0 12px 30px -6px rgba(0, 200, 160, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(229, 231, 235, 0.10);
 }
 
 .panel-instrument {
-  background-color: #171A1F;
-  border: 1px solid #30353D;
-  border-top: 2px solid #76B900;
-  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.6);
+  background-color: #171C22;
+  border: 1px solid rgba(174, 183, 194, 0.12);
+  border-top: 2px solid #00C8A0;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.8);
 }
 
-/* Interactive Card Effects: Gentle hover elevation and edge illumination */
+/* Interactive Card Effects: Brushed Titanium Lift + Restrained Emerald Rim */
 .interactive-card {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), 
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
               border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .interactive-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(118, 185, 0, 0.38);
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.75), 0 0 16px -2px rgba(118, 185, 0, 0.12);
+  border-color: rgba(174, 183, 194, 0.32);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.86), 0 0 22px -6px rgba(0, 200, 160, 0.18);
 }
 
 .interactive-card-teal:hover {
   transform: translateY(-2px);
-  border-color: rgba(112, 214, 194, 0.38);
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.75), 0 0 16px -2px rgba(112, 214, 194, 0.12);
+  border-color: rgba(0, 200, 160, 0.38);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.86), 0 0 22px -6px rgba(0, 200, 160, 0.16);
 }
 
 /* Button Hover Lift */
 .btn-primary-lift {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), 
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
               background-color 0.2s ease;
 }
 
 .btn-primary-lift:hover {
   transform: translateY(-1.5px);
-  box-shadow: 0 8px 20px -3px rgba(118, 185, 0, 0.28);
+  box-shadow: 0 10px 26px -4px rgba(0, 200, 160, 0.34);
 }
 
 .btn-primary-lift:active {
   transform: translateY(0);
 }
 
+/* 3D Perspective Orbiting Carousel Stage */
+.hero-3d-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+
+.hero-3d-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    filter 0.55s ease,
+    border-color 0.35s ease,
+    box-shadow 0.55s ease;
+  will-change: transform, opacity;
+}
+
+/* Scroll Progress Hairline Bar: Brushed Titanium -> Emerald */
+.scroll-progress-bar {
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8B929C 0%, #AEB7C2 48%, #00C8A0 100%);
+  box-shadow: 0 0 10px rgba(0, 200, 160, 0.48);
+}
+
 /* Restrained Tool Accents */
 .border-copper, .border-nvidia {
-  border-color: rgba(118, 185, 0, 0.35);
+  border-color: rgba(174, 183, 194, 0.32);
 }
 
 .border-teal {
-  border-color: rgba(112, 214, 194, 0.35);
+  border-color: rgba(0, 200, 160, 0.32);
 }
 
 .border-amber {
@@ -104,10 +215,59 @@ body {
 }
 
 .border-cyan {
-  border-color: rgba(112, 214, 194, 0.35);
+  border-color: rgba(0, 200, 160, 0.32);
 }
 
-/* Micro-animations */
+/* Video-Inspired Hero Marquee, Aurora & Micro-animations */
+@keyframes heroMarquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-hero-marquee {
+  display: flex;
+  width: max-content;
+  animation: heroMarquee 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+@keyframes auroraPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06) translate3d(0, -10px, 0);
+  }
+}
+
+.aurora-orb {
+  animation: auroraPulse 9s ease-in-out infinite;
+}
+
+@keyframes sculptureSweep {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-10px, -12px, 0) rotate(1.5deg);
+  }
+}
+
+.sculpture-sweep {
+  animation: sculptureSweep 10s ease-in-out infinite;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -130,6 +290,19 @@ body {
   }
 }
 
+@keyframes kineticCharIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
 @keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px);
@@ -141,10 +314,10 @@ body {
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 16px -3px rgba(118, 185, 0, 0.12);
+    box-shadow: 0 0 18px -3px rgba(0, 200, 160, 0.16);
   }
   50% {
-    box-shadow: 0 0 28px -1px rgba(118, 185, 0, 0.25);
+    box-shadow: 0 0 30px -1px rgba(0, 200, 160, 0.30);
   }
 }
 
@@ -169,8 +342,14 @@ body {
   }
 }
 
+.kinetic-char {
+  display: inline-block;
+  opacity: 0;
+  animation: kineticCharIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .animate-fadeIn {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-fadeInUp {
@@ -190,21 +369,21 @@ body {
   animation: dataFlowPulse 1.2s linear infinite;
 }
 
-/* Editorial Typography & Gradients */
+/* Brushed Platinum & Titanium Metallic Typography Gradients (non-animated on kinetic leaf chars) */
 .text-gradient-hero {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F5F5F4 65%, #A6ADB7 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #E5E7EB 58%, #AEB7C2 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-copper, .text-gradient-nvidia {
-  background: linear-gradient(135deg, #FFFFFF 15%, #8ED11A 45%, #76B900 100%);
+  background: linear-gradient(135deg, #FFFFFF 8%, #E5E7EB 42%, #AEB7C2 72%, #00C8A0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-copper-animated, .text-gradient-nvidia-animated {
-  background: linear-gradient(135deg, #FFFFFF 0%, #8ED11A 30%, #76B900 65%, #8ED11A 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #E5E7EB 32%, #AEB7C2 64%, #00C8A0 100%);
   background-size: 250% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -212,42 +391,115 @@ body {
 }
 
 .text-gradient-teal {
-  background: linear-gradient(135deg, #FFFFFF 20%, #70D6C2 100%);
+  background: linear-gradient(135deg, #E5E7EB 18%, #00C8A0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Very faint technical grid pattern */
+/* Subtle technical grid pattern */
 .bg-tech-grid {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgba(174, 183, 194, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(174, 183, 194, 0.03) 1px, transparent 1px);
 }
 
-/* Radial Ambient Mesh Backgrounds */
+/* Restrained Black & Titanium Ambient Mesh with Subtle Emerald Accents */
 .bg-showcase-mesh {
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(118, 185, 0, 0.07) 0%, transparent 55%),
-    radial-gradient(circle at 85% 25%, rgba(112, 214, 194, 0.035) 0%, transparent 45%),
-    radial-gradient(circle at 15% 65%, rgba(118, 185, 0, 0.04) 0%, transparent 50%),
-    radial-gradient(circle at 50% 90%, rgba(112, 214, 194, 0.03) 0%, transparent 50%);
+  background-image:
+    radial-gradient(ellipse 65% 42% at 50% 0%, rgba(174, 183, 194, 0.07) 0%, transparent 62%),
+    radial-gradient(circle at 86% 24%, rgba(0, 200, 160, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 14% 58%, rgba(174, 183, 194, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 45% at 50% 94%, rgba(0, 200, 160, 0.05) 0%, transparent 58%);
 }
 
-/* Reveal transition helpers */
+/* Reveal transition helpers (fade + blur + slide) */
 .reveal-hidden {
   opacity: 0;
   transform: translateY(22px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: blur(5px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-visible {
   opacity: 1;
   transform: translateY(0);
+  filter: blur(0px);
+}
+
+/* Distinct Section Navigation Sweep Beam & Arrival Focus Transition */
+@keyframes sectionSweepBeam {
+  0% {
+    transform: translateX(-100%) scaleX(0.35);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(115%) scaleX(0.85);
+    opacity: 0;
+  }
+}
+
+.section-sweep-beam {
+  background: linear-gradient(90deg, transparent 0%, #AEB7C2 28%, #00C8A0 68%, #E5E7EB 100%);
+  box-shadow: 0 0 20px rgba(0, 200, 160, 0.65);
+  animation: sectionSweepBeam 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sectionArrivePulse {
+  0% {
+    opacity: 0.78;
+    transform: translateY(12px) scale(0.994);
+    filter: blur(2.5px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.section-arrive-active {
+  animation: sectionArrivePulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.section-arrive-active > .section-header-bar {
+  border-color: rgba(0, 200, 160, 0.55);
+  box-shadow: 0 1px 0 rgba(0, 200, 160, 0.32);
+}
+
+/* Dedicated Page View Entrance Transition (Same-Tab Route Switch) */
+@keyframes pageViewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.page-view-enter {
+  animation: pageViewEnter 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Reduced Motion Safety */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -257,8 +509,27 @@ body {
   .reveal-hidden {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
   }
-  .animate-float, .animate-pulseGlow, .animate-fadeIn, .animate-fadeInUp, .text-gradient-copper-animated, .text-gradient-nvidia-animated, .animate-data-flow {
+  .kinetic-char {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+  }
+  .spotlight-surface::before {
+    display: none !important;
+  }
+  .animate-hero-marquee,
+  .aurora-orb,
+  .sculpture-sweep,
+  .animate-float,
+  .animate-pulseGlow,
+  .animate-fadeIn,
+  .animate-fadeInUp,
+  .text-gradient-copper-animated,
+  .text-gradient-nvidia-animated,
+  .animate-data-flow {
     animation: none !important;
     transform: none !important;
   }
@@ -267,21 +538,290 @@ body {
   }
 }
 
-/* Custom Scrollbar - Near Black Charcoal Palette */
+/* Custom Scrollbar - Obsidian & Titanium Palette */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #08090B;
+  background: #080A0D;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #30353D;
+  background: #272F38;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3E444E;
+  background: #00C8A0;
+}
+
+/* ============================================================================
+   RefreshUI Liquid Metal Button (Adapted for Black & Titanium Edition)
+   ============================================================================ */
+@property --_metal-button-turn {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.metal-button {
+  --metal-button-sky: #E5E7EB;
+  --metal-button-ground: #8B929C;
+  --metal-button-bands: 1;
+  --metal-button-flow: 0.35;
+  --metal-button-split: 0;
+  --metal-button-relief: 1;
+  --metal-button-speed: 1;
+  --metal-button-ring: 2.25px;
+  --metal-button-glow: 0.45;
+  --metal-button-height: 40px;
+  --metal-button-radius: 9999px;
+  --_chrome: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--metal-button-sky), #fff 36%) 0%,
+    var(--metal-button-sky) 36%,
+    color-mix(in srgb, var(--metal-button-ground), #000 58%) 46%,
+    var(--metal-button-ground) 70%,
+    color-mix(in srgb, var(--metal-button-sky), #fff 20%) 100%
+  );
+  --_chrome-face: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--metal-button-sky), #fff 76%) 0%,
+    color-mix(in oklab, var(--metal-button-sky), #fff 62%) 40%,
+    color-mix(in oklab, var(--metal-button-ground), #fff 60%) 52%,
+    color-mix(in oklab, var(--metal-button-ground), #fff 70%) 76%,
+    color-mix(in oklab, var(--metal-button-sky), #fff 78%) 100%
+  );
+  --_face: #13181F;
+  --_glow-sky: var(--metal-button-sky);
+  --_glow-ground: var(--metal-button-ground);
+  appearance: none;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--metal-button-height);
+  max-width: 100%;
+  padding: 0.52em 1.25em;
+  border: 0;
+  border-radius: var(--metal-button-radius);
+  background: none;
+  color: #E5E7EB;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.metal-button::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from calc(var(--_metal-button-turn) * 1turn),
+    var(--_glow-sky),
+    transparent 22%,
+    var(--_glow-ground) 48%,
+    transparent 74%,
+    var(--_glow-sky)
+  );
+  filter: blur(12px);
+  opacity: calc(var(--metal-button-glow) * 0.65);
+  animation: metal-button-turn 9s linear infinite;
+  pointer-events: none;
+}
+
+.metal-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  border: var(--metal-button-ring) solid transparent;
+  border-radius: inherit;
+  background: linear-gradient(var(--_face), var(--_face)) padding-box, var(--_chrome) border-box;
+  box-shadow: 0 2px 6px rgb(4 6 10 / 0.45), 0 8px 20px -6px rgb(0 0 0 / 0.65);
+  pointer-events: none;
+}
+
+@media not (forced-colors: active) {
+  .metal-button[data-live]::after {
+    border-color: transparent;
+    background: linear-gradient(var(--_face), var(--_face)) padding-box;
+  }
+  .metal-button[data-fill='solid'][data-live]::after {
+    background: none;
+  }
+}
+
+.metal-button__metal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.metal-button__label {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metal-button[data-fill='solid'] {
+  color: #080A0D;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.metal-button[data-fill='solid']::after {
+  border: 0;
+  background: var(--_chrome-face);
+}
+
+.metal-button:focus-visible {
+  outline: 2px solid #00C8A0;
+  outline-offset: 3px;
+}
+
+.metal-button:is(:active, [data-contact]):not(:disabled) {
+  scale: 0.98;
+}
+
+.metal-button:is(:active, [data-contact]):not(:disabled)::after {
+  filter: brightness(0.86);
+}
+
+.metal-button[data-fill='solid']:is(:active, [data-contact]):not(:disabled)::after {
+  filter: brightness(0.96);
+}
+
+.metal-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes metal-button-turn {
+  to {
+    --_metal-button-turn: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal-button {
+    transition: none;
+  }
+  .metal-button::before {
+    animation: none;
+    --_metal-button-turn: 0.12;
+  }
+  .metal-button:is(:active, [data-contact]):not(:disabled) {
+    scale: none;
+  }
+}
+
+/* ==========================================================================
+   Shimmer loader
+   Text with a band of light that sweeps across it, for loading states.
+   Colours are derived from the surrounding text colour. CSS only.
+   ========================================================================== */
+
+@property --shimmer-t {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.shimmer {
+  /* Colour */
+  --shimmer-dim: 0.55; /* opacity outside the band, 0 to 1 */
+  --shimmer-light: currentColor; /* colour at the leading side of the band */
+  --shimmer-light-end: var(--shimmer-light); /* trailing side; differs for two-colour bands */
+
+  /* Motion */
+  --shimmer-cycle: 2400ms;
+  --shimmer-band: 0.5;
+  --shimmer-rest: 0.35;
+  --shimmer-angle: 90deg;
+  --shimmer-direction: normal;
+
+  /* Derived: band centre moves from outside one edge to outside the other. */
+  --shimmer-t: 0;
+  --_base: color-mix(in oklab, currentColor calc(var(--shimmer-dim) * 100%), transparent);
+  --_half: calc(var(--shimmer-band) * 50%);
+  --_at: calc(var(--shimmer-t) * (100% + 2 * var(--_half)) * (1 + var(--shimmer-rest)) - var(--_half));
+
+  display: inline-block;
+  background-image: linear-gradient(
+    var(--shimmer-angle) in oklab,
+    var(--_base) calc(var(--_at) - var(--_half)),
+    var(--shimmer-light-end) calc(var(--_at) - var(--_half) * 0.3),
+    var(--shimmer-light) calc(var(--_at) + var(--_half) * 0.3),
+    var(--_base) calc(var(--_at) + var(--_half))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-sweep var(--shimmer-cycle) linear infinite var(--shimmer-direction);
+}
+
+@keyframes shimmer-sweep {
+  to {
+    --shimmer-t: 1;
+  }
+}
+
+/* Flow: repeating two-colour tile on the same clock as the sweep. */
+.shimmer:where([data-style='flow']) {
+  --_flow-light: light-dark(var(--shimmer-light), color-mix(in oklab, var(--shimmer-light), #fff 42%));
+  --_flow-end: light-dark(var(--shimmer-light-end), color-mix(in oklab, var(--shimmer-light-end), #fff 42%));
+  background-image: linear-gradient(90deg in oklab, var(--_flow-end), var(--_flow-light), var(--_flow-end));
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  background-position: calc(var(--shimmer-t) * 200%) 0;
+}
+
+/* Pulse: whole text brightens and dims, with no travelling band. */
+.shimmer:where([data-style='pulse']) {
+  background-image: none;
+  -webkit-text-fill-color: color-mix(
+    in oklab,
+    currentColor
+      calc(
+        (var(--shimmer-dim) + (1 - var(--shimmer-dim)) * (0.5 - 0.5 * cos(var(--shimmer-t) * 1turn))) * 100%
+      ),
+    transparent
+  );
+}
+
+.shimmer[data-paused] {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: no sweep. The band is held still across the middle of the
+   text so the style still shows and nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    --shimmer-t: calc(0.5 / (1 + var(--shimmer-rest)));
+  }
+}
+
+@media (forced-colors: active) {
+  .shimmer {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: CanvasText;
+  }
 }

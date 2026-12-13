@@ -8,7 +8,6 @@ import {
   Database, 
   Activity, 
   Thermometer, 
-  ExternalLink,
   ChevronRight,
   Sparkles,
   Info
@@ -16,6 +15,8 @@ import {
 import { SectionTab } from '../../types/navigation';
 import { OverviewResponse, BenchmarkResponse, HardwareResponse } from '../../types/api';
 import { ComputeCenterpiece } from './ComputeCenterpiece';
+import { GpuHeroStage } from '../cinematic/GpuHeroStage';
+import { KineticTextReveal } from '../cinematic/KineticTextReveal';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 
 interface ShowcaseExperienceProps {
@@ -93,79 +94,21 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
   const currentWl = workloadDetails[selectedWorkload];
 
   return (
-    <div className="relative space-y-24 sm:space-y-32 pb-24 font-sans text-[#F5F5F4] select-none">
+    <div className="relative space-y-24 sm:space-y-28 pb-24 font-sans text-[#E5E7EB] select-none">
       {/* Background Ambient Illumination & Faint Technical Grid */}
-      <div className="absolute inset-0 bg-tech-grid opacity-40 pointer-events-none -z-10" />
+      <div className="absolute inset-0 bg-tech-grid opacity-35 pointer-events-none -z-10" />
       <div className="absolute inset-0 bg-showcase-mesh pointer-events-none -z-10" />
 
       {/* =========================================================================
-          HERO SECTION: Editorial Headline, Subhead, Badges & Primary Actions
+          CINEMATIC 3D GPU HERO STAGE (Soda-Adapted Interactive Architecture)
           ========================================================================= */}
-      <section className="relative pt-12 sm:pt-20 text-center max-w-4xl mx-auto px-4 sm:px-6">
-        {/* Floating Architecture Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#171A1F] border border-[#30353D] text-xs font-mono mb-8 animate-fadeIn shadow-sm hover:border-[#76B900]/40 transition-colors">
-          <span className="w-2 h-2 rounded-full bg-[#76B900] animate-pulse" />
-          <span className="text-[#F5F5F4] font-medium">
-            {overviewData?.system_info?.device_name || 'NVIDIA GeForce RTX 3050 6GB Laptop GPU'}
-          </span>
-          <span className="text-[#30353D]">•</span>
-          <span className="text-[#8ED11A] font-semibold">
-            SM {overviewData?.system_info?.compute_capability || '8.6'}
-          </span>
-          <span className="text-[#30353D]">•</span>
-          <span className="text-[#A6ADB7]">
-            CUDA {overviewData?.system_info?.cuda_driver_version ? `v${overviewData.system_info.cuda_driver_version}` : '12.4'}
-          </span>
-        </div>
+      <GpuHeroStage overviewData={overviewData} hardwareData={hardwareData} onNavigateTab={onNavigateTab} />
 
-        {/* Large Editorial Headline with Gentle Shimmer */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-gradient-hero mb-6 leading-[1.1] animate-fadeInUp">
-          High-performance <br className="hidden sm:inline" />
-          <span className="text-gradient-copper-animated">CUDA acceleration</span> &amp; AI orchestration.
-        </h1>
-
-        {/* Story Subhead */}
-        <p className="text-base sm:text-lg text-[#A6ADB7] max-w-2xl mx-auto leading-relaxed mb-10 animate-fadeInUp delay-100">
-          Bridging bare-metal NVIDIA CUDA C++ computing with full-stack observability. 
-          Harnessing on-chip SRAM tiling, multi-backend neural training, and verifiable 
-          cryptographic precision evaluated against host CPU baselines.
-        </p>
-
-        {/* Action CTAs with Subtle Hover Lift */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-16 animate-fadeInUp delay-200">
-          <button
-            id="hero-btn-explore-engine"
-            onClick={() => onNavigateTab('cuda_lab')}
-            className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#76B900] hover:bg-[#8ED11A] text-[#08090B] font-semibold text-sm btn-primary-lift shadow-lg shadow-[#76B900]/15 cursor-pointer"
-          >
-            <Zap className="w-4 h-4 fill-[#08090B] stroke-none" />
-            <span>Explore Engine</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-
-          <button
-            id="hero-btn-launch-training"
-            onClick={() => onNavigateTab('training_studio')}
-            className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#171A1F] hover:bg-[#20242A] text-[#F5F5F4] border border-[#30353D] hover:border-[#76B900]/40 font-medium text-sm transition-all duration-200 cursor-pointer shadow-sm hover:-translate-y-0.5"
-          >
-            <Flame className="w-4 h-4 text-[#76B900]" />
-            <span>Launch Training</span>
-          </button>
-
-          <button
-            id="hero-btn-open-workspace"
-            onClick={() => onNavigateTab('overview')}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D0F12] hover:bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D] font-mono text-xs transition-colors duration-200 cursor-pointer hover:-translate-y-0.5"
-          >
-            <span>Console View</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Compute Centerpiece Integration */}
-        <div className="animate-fadeInUp delay-300">
-          <ComputeCenterpiece onExploreEngine={() => onNavigateTab('cuda_lab')} />
-        </div>
+      {/* =========================================================================
+          COMPUTE CENTERPIECE SCHEMATIC
+          ========================================================================= */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 animate-fadeInUp">
+        <ComputeCenterpiece onExploreEngine={() => onNavigateTab('cuda_lab')} />
       </section>
 
       {/* =========================================================================
@@ -179,38 +122,38 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#76B900] uppercase tracking-wider mb-2">
-              <Zap className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0] uppercase tracking-wider mb-2">
+              <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>01 / Silicon Arithmetic</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F4]">
-              Real CUDA acceleration results.
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#E5E7EB]">
+              <KineticTextReveal text="Real CUDA acceleration results." mode="word" staggerMs={45} />
             </h2>
-            <p className="text-sm text-[#A6ADB7] max-w-xl mt-2 leading-relaxed">
+            <p className="text-sm text-[#AEB7C2] max-w-xl mt-2 leading-relaxed">
               Measured host wall-time comparisons between native single-threaded C++ references 
-              and custom CUDA kernels using <code className="text-[#F5F5F4] font-mono">16x16</code> shared memory SRAM tiling.
+              and custom CUDA kernels using <code className="text-[#E5E7EB] font-mono">16x16</code> shared memory SRAM tiling.
             </p>
           </div>
 
           <button
             onClick={() => onNavigateTab('cuda_lab')}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#76B900] hover:text-[#8ED11A] self-start lg:self-auto cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00C8A0] hover:text-[#00C8A0] self-start lg:self-auto cursor-pointer transition-colors"
           >
             <span>Open CUDA Performance Lab</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
 
         {/* Workload Selector Tabs & Detailed Comparison Card */}
-        <div className="rounded-2xl bg-[#0D0F12] border border-[#30353D] p-6 sm:p-8 space-y-6 shadow-xl">
+        <div className="rounded-2xl glass-card-cinematic p-6 sm:p-8 space-y-6">
           {/* Workload Switcher */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#30353D] pb-4">
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
             <button
               onClick={() => setSelectedWorkload('sgemm_2048')}
               className={`px-4 py-2 rounded-lg text-xs font-mono transition-all duration-200 cursor-pointer ${
                 selectedWorkload === 'sgemm_2048'
-                  ? 'bg-[#76B900]/15 text-[#8ED11A] font-semibold border border-[#76B900]/40 shadow-sm'
-                  : 'bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                  ? 'bg-[#00C8A0]/15 text-[#00C8A0] font-semibold border border-[#00C8A0]/45 shadow-sm'
+                  : 'bg-[#171C22] text-[#AEB7C2] hover:text-[#E5E7EB] border border-white/10'
               }`}
             >
               SGEMM 2048×2048 (Peak 116.75x)
@@ -219,8 +162,8 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
               onClick={() => setSelectedWorkload('sgemm_1024')}
               className={`px-4 py-2 rounded-lg text-xs font-mono transition-all duration-200 cursor-pointer ${
                 selectedWorkload === 'sgemm_1024'
-                  ? 'bg-[#76B900]/15 text-[#8ED11A] font-semibold border border-[#76B900]/40 shadow-sm'
-                  : 'bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                  ? 'bg-[#00C8A0]/15 text-[#00C8A0] font-semibold border border-[#00C8A0]/45 shadow-sm'
+                  : 'bg-[#171C22] text-[#AEB7C2] hover:text-[#E5E7EB] border border-white/10'
               }`}
             >
               SGEMM 1024×1024 (760.5 GFLOPS)
@@ -229,8 +172,8 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
               onClick={() => setSelectedWorkload('vec_25m')}
               className={`px-4 py-2 rounded-lg text-xs font-mono transition-all duration-200 cursor-pointer ${
                 selectedWorkload === 'vec_25m'
-                  ? 'bg-[#76B900]/15 text-[#8ED11A] font-semibold border border-[#76B900]/40 shadow-sm'
-                  : 'bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                  ? 'bg-[#00C8A0]/15 text-[#00C8A0] font-semibold border border-[#00C8A0]/45 shadow-sm'
+                  : 'bg-[#171C22] text-[#AEB7C2] hover:text-[#E5E7EB] border border-white/10'
               }`}
             >
               Vector Add 25M (155.4 GB/s)
@@ -239,39 +182,39 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
 
           {/* Workload Display Metrics Grid with Hover Elevation */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-[#171A1F] border border-[#30353D] interactive-card">
-              <span className="text-[10px] font-mono uppercase text-[#A6ADB7] block mb-1">Single-Thread CPU</span>
+            <div className="p-4 rounded-xl bg-[#171C22]/90 border border-white/10 interactive-card">
+              <span className="text-[10px] font-mono uppercase text-[#AEB7C2] block mb-1">Single-Thread CPU</span>
               <span className="text-xl font-bold font-mono text-[#FB7185]">{currentWl.cpuMs}</span>
-              <span className="text-[11px] text-[#7A828E] block mt-1">Host baseline wall time</span>
+              <span className="text-[11px] text-[#8B929C] block mt-1">Host baseline wall time</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#171A1F] border border-[#30353D] interactive-card">
-              <span className="text-[10px] font-mono uppercase text-[#76B900] block mb-1">CUDA Kernel Time</span>
-              <span className="text-xl font-bold font-mono text-[#76B900]">{currentWl.gpuKernelMs}</span>
-              <span className="text-[11px] text-[#7A828E] block mt-1">Dedicated GPU execution</span>
+            <div className="p-4 rounded-xl bg-[#171C22]/90 border border-white/10 interactive-card">
+              <span className="text-[10px] font-mono uppercase text-[#00C8A0] block mb-1">CUDA Kernel Time</span>
+              <span className="text-xl font-bold font-mono text-[#00C8A0]">{currentWl.gpuKernelMs}</span>
+              <span className="text-[11px] text-[#8B929C] block mt-1">Dedicated GPU execution</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#171A1F] border border-[#76B900]/40 bg-[#76B900]/5 interactive-card">
-              <span className="text-[10px] font-mono uppercase text-[#8ED11A] block mb-1">Raw Kernel Speedup</span>
-              <span className="text-2xl font-bold font-mono text-[#76B900]">{currentWl.kernelSpeedup}</span>
-              <span className="text-[11px] text-[#A6ADB7] block mt-1">Over 1T CPU implementation</span>
+            <div className="p-4 rounded-xl bg-[#00C8A0]/10 border border-[#00C8A0]/45 interactive-card">
+              <span className="text-[10px] font-mono uppercase text-[#00C8A0] block mb-1">Raw Kernel Speedup</span>
+              <span className="text-2xl font-bold font-mono text-[#00C8A0]">{currentWl.kernelSpeedup}</span>
+              <span className="text-[11px] text-[#AEB7C2] block mt-1">Over 1T CPU implementation</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#171A1F] border border-[#30353D] interactive-card-teal">
-              <span className="text-[10px] font-mono uppercase text-[#70D6C2] block mb-1">Throughput</span>
-              <span className="text-xl font-bold font-mono text-[#70D6C2]">{currentWl.throughput}</span>
-              <span className="text-[11px] text-[#7A828E] block mt-1">Algorithmic compute / bus</span>
+            <div className="p-4 rounded-xl bg-[#171C22]/90 border border-white/10 interactive-card">
+              <span className="text-[10px] font-mono uppercase text-[#C4D1BD] block mb-1">Throughput</span>
+              <span className="text-xl font-bold font-mono text-[#00C8A0]">{currentWl.throughput}</span>
+              <span className="text-[11px] text-[#8B929C] block mt-1">Algorithmic compute / bus</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#171A1F] border border-[#30353D] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-xl bg-[#171C22]/90 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-[#4ADE80] shrink-0" />
-              <span className="text-[#F5F5F4] font-medium">{currentWl.parity}</span>
-              <span className="text-[#30353D]">•</span>
-              <span className="text-[#A6ADB7]">{currentWl.desc}</span>
+              <CheckCircle className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+              <span className="text-[#E5E7EB] font-medium">{currentWl.parity}</span>
+              <span className="text-[#272F38]">•</span>
+              <span className="text-[#AEB7C2]">{currentWl.desc}</span>
             </div>
-            <span className="text-[11px] font-mono text-[#7A828E] shrink-0">Synchronized E2E: {currentWl.gpuE2EMs}</span>
+            <span className="text-[11px] font-mono text-[#8B929C] shrink-0">Synchronized E2E: {currentWl.gpuE2EMs}</span>
           </div>
         </div>
       </section>
@@ -287,14 +230,14 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#70D6C2] uppercase tracking-wider mb-2">
-              <Activity className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0] uppercase tracking-wider mb-2">
+              <Activity className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>02 / Live Telemetry</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F4]">
-              GPU hardware &amp; continuous monitoring.
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#E5E7EB]">
+              <KineticTextReveal text="GPU hardware & continuous monitoring." mode="word" staggerMs={45} />
             </h2>
-            <p className="text-sm text-[#A6ADB7] max-w-xl mt-2 leading-relaxed">
+            <p className="text-sm text-[#AEB7C2] max-w-xl mt-2 leading-relaxed">
               Sub-second NVML subprocess sampling reporting live core utilization, dedicated VRAM allocation, 
               die thermals, and board wattage without synthetic zeroing.
             </p>
@@ -302,99 +245,99 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
 
           <button
             onClick={() => onNavigateTab('gpu_monitoring')}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#70D6C2] hover:text-[#8CE0CF] self-start lg:self-auto cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00C8A0] hover:text-[#00C8A0] self-start lg:self-auto cursor-pointer transition-colors"
           >
             <span>Open GPU Monitoring</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
 
         {/* Live Gauges Container */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Gauge 1: Utilization */}
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#30353D] flex flex-col justify-between interactive-card-teal shadow-lg">
+          <div className="p-5 rounded-2xl glass-card-cinematic flex flex-col justify-between interactive-card">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-mono uppercase text-[#A6ADB7]">Core Utilization</span>
-              <Activity className="w-4 h-4 text-[#70D6C2]" />
+              <span className="text-xs font-mono uppercase text-[#AEB7C2]">Core Utilization</span>
+              <Activity className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold font-mono text-[#F5F5F4]">
+                <span className="text-3xl font-bold font-mono text-[#E5E7EB] tabular-nums">
                   {gpuUtil !== null ? gpuUtil : '--'}
                 </span>
-                <span className="text-sm text-[#A6ADB7] font-mono">%</span>
+                <span className="text-sm text-[#AEB7C2] font-mono">%</span>
               </div>
-              <div className="w-full h-1.5 bg-[#171A1F] rounded-full overflow-hidden border border-[#30353D]">
+              <div className="w-full h-1.5 bg-[#171C22] rounded-full overflow-hidden border border-white/10">
                 <div 
-                  className="h-full bg-[#70D6C2] transition-all duration-500 rounded-full shadow-[0_0_8px_rgba(112,214,194,0.5)]"
+                  className="h-full bg-[#00C8A0] transition-all duration-500 rounded-full shadow-[0_0_8px_rgba(0, 200, 160,0.5)]"
                   style={{ width: `${Math.max(2, gpuUtil || 0)}%` }}
                 />
               </div>
             </div>
-            <span className="text-[11px] font-mono text-[#7A828E] mt-4">2,560 CUDA Cores</span>
+            <span className="text-[11px] font-mono text-[#8B929C] mt-4">2,560 CUDA Cores</span>
           </div>
 
           {/* Gauge 2: VRAM Allocation */}
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#30353D] flex flex-col justify-between interactive-card-teal shadow-lg">
+          <div className="p-5 rounded-2xl glass-card-cinematic flex flex-col justify-between interactive-card">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-mono uppercase text-[#A6ADB7]">VRAM Allocation</span>
-              <Database className="w-4 h-4 text-[#70D6C2]" />
+              <span className="text-xs font-mono uppercase text-[#AEB7C2]">VRAM Allocation</span>
+              <Database className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold font-mono text-[#F5F5F4]">
+                <span className="text-3xl font-bold font-mono text-[#E5E7EB] tabular-nums">
                   {vramUsedMib !== null ? vramUsedMib : '--'}
                 </span>
-                <span className="text-sm text-[#A6ADB7] font-mono">/ {vramTotalMib} MB</span>
+                <span className="text-sm text-[#AEB7C2] font-mono">/ {vramTotalMib} MB</span>
               </div>
-              <div className="w-full h-1.5 bg-[#171A1F] rounded-full overflow-hidden border border-[#30353D]">
+              <div className="w-full h-1.5 bg-[#171C22] rounded-full overflow-hidden border border-white/10">
                 <div 
-                  className="h-full bg-[#70D6C2] transition-all duration-500 rounded-full shadow-[0_0_8px_rgba(112,214,194,0.5)]"
+                  className="h-full bg-[#00C8A0] transition-all duration-500 rounded-full shadow-[0_0_8px_rgba(0, 200, 160,0.5)]"
                   style={{ width: `${Math.max(2, vramPercent)}%` }}
                 />
               </div>
             </div>
-            <span className="text-[11px] font-mono text-[#7A828E] mt-4">6,144 MB GDDR6 (96-bit)</span>
+            <span className="text-[11px] font-mono text-[#8B929C] mt-4">6,144 MB GDDR6 (96-bit)</span>
           </div>
 
           {/* Gauge 3: Temperature */}
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#30353D] flex flex-col justify-between interactive-card shadow-lg">
+          <div className="p-5 rounded-2xl glass-card-cinematic flex flex-col justify-between interactive-card">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-mono uppercase text-[#A6ADB7]">Junction Die Temp</span>
-              <Thermometer className={`w-4 h-4 ${gpuTemp && gpuTemp > 70 ? 'text-[#FB7185]' : 'text-[#70D6C2]'}`} />
+              <span className="text-xs font-mono uppercase text-[#AEB7C2]">Junction Die Temp</span>
+              <Thermometer className={`w-4 h-4 shrink-0 ${gpuTemp && gpuTemp > 70 ? 'text-[#FB7185]' : 'text-[#00C8A0]'}`} aria-hidden="true" />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline gap-1">
-                <span className={`text-3xl font-bold font-mono ${gpuTemp && gpuTemp > 70 ? 'text-[#FB7185]' : 'text-[#F5F5F4]'}`}>
+                <span className={`text-3xl font-bold font-mono tabular-nums ${gpuTemp && gpuTemp > 70 ? 'text-[#FB7185]' : 'text-[#E5E7EB]'}`}>
                   {gpuTemp !== null ? `${gpuTemp}` : '--'}
                 </span>
-                <span className="text-sm text-[#A6ADB7] font-mono">°C</span>
+                <span className="text-sm text-[#AEB7C2] font-mono">°C</span>
               </div>
-              <span className="text-xs text-[#70D6C2] font-mono block">
+              <span className="text-xs text-[#00C8A0] font-mono block">
                 {gpuTemp && gpuTemp > 75 ? 'Thermal Warning' : 'Optimal Thermal Window'}
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#7A828E] mt-4">Safe Limit: 87°C</span>
+            <span className="text-[11px] font-mono text-[#8B929C] mt-4">Safe Limit: 87°C</span>
           </div>
 
           {/* Gauge 4: Power Draw */}
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#30353D] flex flex-col justify-between interactive-card shadow-lg">
+          <div className="p-5 rounded-2xl glass-card-cinematic flex flex-col justify-between interactive-card">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-mono uppercase text-[#A6ADB7]">Power Draw</span>
-              <Zap className="w-4 h-4 text-[#76B900]" />
+              <span className="text-xs font-mono uppercase text-[#AEB7C2]">Power Draw</span>
+              <Zap className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
             </div>
             <div className="space-y-2">
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold font-mono text-[#F5F5F4]">
-                  {gpuPower}
+                <span className="text-3xl font-bold font-mono text-[#E5E7EB] tabular-nums">
+                  {gpuPower ?? '--'}
                 </span>
-                <span className="text-sm text-[#A6ADB7] font-mono">W</span>
+                <span className="text-sm text-[#AEB7C2] font-mono">W</span>
               </div>
-              <span className="text-xs text-[#A6ADB7] font-mono block">
+              <span className="text-xs text-[#AEB7C2] font-mono block">
                 NVIDIA-SMI Real-Time Draw
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#7A828E] mt-4">Driver: v{gpu?.driver_version || 'N/A'}</span>
+            <span className="text-[11px] font-mono text-[#8B929C] mt-4">Driver: v{gpu?.driver_version || 'N/A'}</span>
           </div>
         </div>
       </section>
@@ -410,106 +353,106 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#76B900] uppercase tracking-wider mb-2">
-              <Flame className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0] uppercase tracking-wider mb-2">
+              <Flame className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>03 / Neural Training</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F4]">
-              Three-backend AI model training.
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#E5E7EB]">
+              <KineticTextReveal text="Three-backend AI model training." mode="word" staggerMs={45} />
             </h2>
-            <p className="text-sm text-[#A6ADB7] max-w-xl mt-2 leading-relaxed">
-              Compare convergence and speed across <code className="text-[#F5F5F4] font-mono">CPU_NATIVE</code>, 
-              <code className="text-[#70D6C2] font-mono"> GPU_NATIVE</code> (AMP FP16), and 
-              <code className="text-[#8ED11A] font-mono"> GPU_CUSTOM</code> (handcrafted CUDA C++).
+            <p className="text-sm text-[#AEB7C2] max-w-xl mt-2 leading-relaxed">
+              Compare convergence and speed across <code className="text-[#E5E7EB] font-mono">CPU_NATIVE</code>, 
+              <code className="text-[#C4D1BD] font-mono"> GPU_NATIVE</code> (AMP FP16), and 
+              <code className="text-[#00C8A0] font-mono"> GPU_CUSTOM</code> (handcrafted CUDA C++).
             </p>
           </div>
 
           <button
             onClick={() => onNavigateTab('training_studio')}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#76B900] hover:text-[#8ED11A] self-start lg:self-auto cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00C8A0] hover:text-[#00C8A0] self-start lg:self-auto cursor-pointer transition-colors"
           >
             <span>Launch Training Studio</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
 
         {/* 6-Step Workflow Banner & Model Cards */}
-        <div className="rounded-2xl bg-[#0D0F12] border border-[#30353D] p-6 sm:p-8 space-y-6 shadow-xl">
-          <div className="flex items-center justify-between text-xs font-mono text-[#A6ADB7] border-b border-[#30353D] pb-4 overflow-x-auto">
-            <span className="text-[#76B900] font-semibold shrink-0">1. Select Architecture</span>
-            <span className="text-[#7A828E] shrink-0">&rarr;</span>
-            <span className="text-[#F5F5F4] shrink-0">2. Configure Hyperparameters</span>
-            <span className="text-[#7A828E] shrink-0">&rarr;</span>
-            <span className="text-[#F5F5F4] shrink-0">3. Review Config</span>
-            <span className="text-[#7A828E] shrink-0">&rarr;</span>
-            <span className="text-[#F5F5F4] shrink-0">4. Mutual Exclusion Launch</span>
-            <span className="text-[#7A828E] shrink-0">&rarr;</span>
-            <span className="text-[#F5F5F4] shrink-0">5. Real-Time Monitor</span>
-            <span className="text-[#7A828E] shrink-0">&rarr;</span>
-            <span className="text-[#F5F5F4] shrink-0">6. Inspect Checkpoint</span>
+        <div className="rounded-2xl glass-card-cinematic p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono text-[#AEB7C2] border-b border-white/10 pb-4">
+            <span className="text-[#00C8A0] font-semibold shrink-0">1. Select Architecture</span>
+            <span className="text-[#8B929C] shrink-0">&rarr;</span>
+            <span className="text-[#E5E7EB] shrink-0">2. Configure Hyperparameters</span>
+            <span className="text-[#8B929C] shrink-0">&rarr;</span>
+            <span className="text-[#E5E7EB] shrink-0">3. Review Config</span>
+            <span className="text-[#8B929C] shrink-0">&rarr;</span>
+            <span className="text-[#E5E7EB] shrink-0">4. Mutual Exclusion Launch</span>
+            <span className="text-[#8B929C] shrink-0">&rarr;</span>
+            <span className="text-[#E5E7EB] shrink-0">5. Real-Time Monitor</span>
+            <span className="text-[#8B929C] shrink-0">&rarr;</span>
+            <span className="text-[#E5E7EB] shrink-0">6. Inspect Checkpoint</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Model Card 1: ResNet-18 */}
-            <div className="p-5 rounded-xl bg-[#171A1F] border border-[#76B900]/40 flex flex-col justify-between interactive-card">
+            <div className="p-5 rounded-xl bg-[#171C22]/90 border border-[#00C8A0]/40 flex flex-col justify-between interactive-card">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#76B900]/15 text-[#8ED11A] border border-[#76B900]/25">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/25">
                     Production Vision
                   </span>
-                  <span className="text-xs font-mono text-[#76B900] font-semibold">85.25% Acc</span>
+                  <span className="text-xs font-mono text-[#00C8A0] font-semibold">85.25% Acc</span>
                 </div>
-                <h3 className="text-base font-bold text-[#F5F5F4]">ResNet-18 (CIFAR-10)</h3>
-                <p className="text-xs text-[#A6ADB7] mt-1.5 leading-relaxed">
+                <h3 className="text-base font-bold text-[#E5E7EB]">ResNet-18 (CIFAR-10)</h3>
+                <p className="text-xs text-[#AEB7C2] mt-1.5 leading-relaxed">
                   11.17M parameters. Deep residual architecture with 8 residual blocks and BatchNorm.
                   AMP FP16 accelerated on Tensor Cores.
                 </p>
               </div>
-              <div className="pt-4 border-t border-[#30353D] mt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#A6ADB7]">Checkpoint Size</span>
-                <span className="text-[#F5F5F4]">134.2 MB (.pt)</span>
+              <div className="pt-4 border-t border-white/10 mt-4 flex items-center justify-between text-xs font-mono">
+                <span className="text-[#AEB7C2]">Checkpoint Size</span>
+                <span className="text-[#E5E7EB]">134.2 MB (.pt)</span>
               </div>
             </div>
 
             {/* Model Card 2: CIFAR-10 Custom CUDA MLP */}
-            <div className="p-5 rounded-xl bg-[#171A1F] border border-[#30353D] flex flex-col justify-between interactive-card-teal">
+            <div className="p-5 rounded-xl bg-[#171C22]/90 border border-white/10 flex flex-col justify-between interactive-card">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#70D6C2]/15 text-[#70D6C2] border border-[#70D6C2]/25">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/25">
                     Custom CUDA
                   </span>
-                  <span className="text-xs font-mono text-[#70D6C2] font-semibold">53.65% Acc</span>
+                  <span className="text-xs font-mono text-[#00C8A0] font-semibold">53.65% Acc</span>
                 </div>
-                <h3 className="text-base font-bold text-[#F5F5F4]">CIFAR-10 MLP</h3>
-                <p className="text-xs text-[#A6ADB7] mt-1.5 leading-relaxed">
+                <h3 className="text-base font-bold text-[#E5E7EB]">CIFAR-10 MLP</h3>
+                <p className="text-xs text-[#AEB7C2] mt-1.5 leading-relaxed">
                   3.43M parameters. Forward &amp; backward passes evaluated using handcrafted CUDA C++ 
                   GEMM and fused activation kernels.
                 </p>
               </div>
-              <div className="pt-4 border-t border-[#30353D] mt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#A6ADB7]">Checkpoint Size</span>
-                <span className="text-[#F5F5F4]">13.1 MB (.pt)</span>
+              <div className="pt-4 border-t border-white/10 mt-4 flex items-center justify-between text-xs font-mono">
+                <span className="text-[#AEB7C2]">Checkpoint Size</span>
+                <span className="text-[#E5E7EB]">13.1 MB (.pt)</span>
               </div>
             </div>
 
             {/* Model Card 3: 100M Causal Transformer Roadmap */}
-            <div className="p-5 rounded-xl bg-[#171A1F] border border-[#30353D] opacity-85 flex flex-col justify-between interactive-card">
+            <div className="p-5 rounded-xl bg-[#171C22]/90 border border-white/10 opacity-85 flex flex-col justify-between interactive-card">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#7A828E]/20 text-[#A6ADB7] border border-[#7A828E]/30">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#8B929C]/20 text-[#AEB7C2] border border-[#8B929C]/30">
                     Roadmap Phase 12
                   </span>
-                  <span className="text-xs font-mono text-[#A6ADB7]">Planned</span>
+                  <span className="text-xs font-mono text-[#AEB7C2]">Planned</span>
                 </div>
-                <h3 className="text-base font-bold text-[#A6ADB7]">100M Transformer</h3>
-                <p className="text-xs text-[#7A828E] mt-1.5 leading-relaxed">
+                <h3 className="text-base font-bold text-[#AEB7C2]">100M Transformer</h3>
+                <p className="text-xs text-[#8B929C] mt-1.5 leading-relaxed">
                   12-layer decoder-only causal Transformer. Architecture planned for Phase 12 LLM pretraining. 
                   Clearly distinguished from active production models.
                 </p>
               </div>
-              <div className="pt-4 border-t border-[#30353D] mt-4 flex items-center justify-between text-xs font-mono">
-                <span className="text-[#7A828E]">Target VRAM</span>
-                <span className="text-[#A6ADB7]">~4.2 GB (AMP)</span>
+              <div className="pt-4 border-t border-white/10 mt-4 flex items-center justify-between text-xs font-mono">
+                <span className="text-[#8B929C]">Target VRAM</span>
+                <span className="text-[#AEB7C2]">~4.2 GB (AMP)</span>
               </div>
             </div>
           </div>
@@ -527,14 +470,14 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#76B900] uppercase tracking-wider mb-2">
-              <Database className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0] uppercase tracking-wider mb-2">
+              <Database className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>04 / Model Registry</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F4]">
-              Trained models &amp; atomic checkpoints.
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#E5E7EB]">
+              <KineticTextReveal text="Trained models & atomic checkpoints." mode="word" staggerMs={45} />
             </h2>
-            <p className="text-sm text-[#A6ADB7] max-w-xl mt-2 leading-relaxed">
+            <p className="text-sm text-[#AEB7C2] max-w-xl mt-2 leading-relaxed">
               Atomic state-dict persistence with SHA-256 cryptographic hashes, validation metrics, 
               and seamless reload for downstream classification.
             </p>
@@ -542,45 +485,45 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
 
           <button
             onClick={() => onNavigateTab('model_registry')}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#76B900] hover:text-[#8ED11A] self-start lg:self-auto cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00C8A0] hover:text-[#00C8A0] self-start lg:self-auto cursor-pointer transition-colors"
           >
             <span>Browse Model Registry</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
 
         {/* Checkpoint Table Card */}
-        <div className="rounded-2xl bg-[#0D0F12] border border-[#30353D] p-6 sm:p-8 space-y-4 shadow-xl">
+        <div className="rounded-2xl glass-card-cinematic p-6 sm:p-8 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-[#171A1F] border border-[#30353D] space-y-2 interactive-card">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#F5F5F4]">resnet18_cifar10/best_model.pt</span>
-                <span className="text-[10px] font-mono text-[#8ED11A] bg-[#76B900]/10 px-2 py-0.5 rounded border border-[#76B900]/20">
+            <div className="p-4 rounded-xl bg-[#171C22]/90 border border-white/10 space-y-2 interactive-card">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#E5E7EB] truncate min-w-0" title="resnet18_cifar10/best_model.pt">resnet18_cifar10/best_model.pt</span>
+                <span className="text-[10px] font-mono text-[#00C8A0] bg-[#00C8A0]/10 px-2 py-0.5 rounded border border-[#00C8A0]/25 shrink-0">
                   Best Validation
                 </span>
               </div>
-              <p className="text-xs font-mono text-[#A6ADB7] truncate">
+              <p className="text-xs font-mono text-[#AEB7C2] truncate">
                 SHA-256: d86e92cb7151cf388901bbd3c1264c399b9cf0e976ea6509f7a55cb49ca0447a
               </p>
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-[#30353D] text-[#A6ADB7]">
-                <span>Accuracy: <strong className="text-[#76B900]">85.25%</strong></span>
-                <span>File Size: <strong className="text-[#F5F5F4]">134.2 MB</strong></span>
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10 text-[#AEB7C2]">
+                <span>Accuracy: <strong className="text-[#00C8A0]">85.25%</strong></span>
+                <span>File Size: <strong className="text-[#E5E7EB]">134.2 MB</strong></span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#171A1F] border border-[#30353D] space-y-2 interactive-card-teal">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#F5F5F4]">cifar10_mlp_custom/checkpoint.pt</span>
-                <span className="text-[10px] font-mono text-[#70D6C2] bg-[#70D6C2]/10 px-2 py-0.5 rounded border border-[#70D6C2]/20">
+            <div className="p-4 rounded-xl bg-[#171C22]/90 border border-white/10 space-y-2 interactive-card">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#E5E7EB] truncate min-w-0" title="cifar10_mlp_custom/checkpoint.pt">cifar10_mlp_custom/checkpoint.pt</span>
+                <span className="text-[10px] font-mono text-[#00C8A0] bg-[#00C8A0]/10 px-2 py-0.5 rounded border border-[#00C8A0]/25 shrink-0">
                   CUDA C++ Weights
                 </span>
               </div>
-              <p className="text-xs font-mono text-[#A6ADB7] truncate">
+              <p className="text-xs font-mono text-[#AEB7C2] truncate">
                 SHA-256: 4fae7264858d4a6782ff9249ba65ff291f4f5a34ec08b7e2c90c743c7b65fa3a
               </p>
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-[#30353D] text-[#A6ADB7]">
-                <span>Accuracy: <strong className="text-[#70D6C2]">53.65%</strong></span>
-                <span>File Size: <strong className="text-[#F5F5F4]">13.1 MB</strong></span>
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10 text-[#AEB7C2]">
+                <span>Accuracy: <strong className="text-[#00C8A0]">53.65%</strong></span>
+                <span>File Size: <strong className="text-[#E5E7EB]">13.1 MB</strong></span>
               </div>
             </div>
           </div>
@@ -598,14 +541,14 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#4ADE80] uppercase tracking-wider mb-2">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0] uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>05 / Verifiable Engineering</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F5F5F4]">
-              Cryptographic integrity &amp; auditability.
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#E5E7EB]">
+              <KineticTextReveal text="Cryptographic integrity & auditability." mode="word" staggerMs={45} />
             </h2>
-            <p className="text-sm text-[#A6ADB7] max-w-xl mt-2 leading-relaxed">
+            <p className="text-sm text-[#AEB7C2] max-w-xl mt-2 leading-relaxed">
               Every reported benchmark is immutably validated against certified SHA-256 checksums. 
               Zero synthetic extrapolation and complete transparency on baseline references.
             </p>
@@ -613,45 +556,45 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
 
           <button
             onClick={() => onNavigateTab('verification')}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#76B900] hover:text-[#8ED11A] self-start lg:self-auto cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00C8A0] hover:text-[#00C8A0] self-start lg:self-auto cursor-pointer transition-colors"
           >
             <span>View Verification &amp; Manifest</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
 
         {/* Verification Summary Highlights */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#4ADE80]/30 space-y-3 interactive-card shadow-lg">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#4ADE80]">
-              <CheckCircle className="w-4 h-4" />
+          <div className="p-5 rounded-2xl glass-card-cinematic border border-[#00C8A0]/35 space-y-3 interactive-card">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0]">
+              <CheckCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>17 / 17 Manifest Matches</span>
             </div>
-            <h4 className="text-base font-bold text-[#F5F5F4]">Cryptographic Parity</h4>
-            <p className="text-xs text-[#A6ADB7] leading-relaxed">
+            <h4 className="text-base font-bold text-[#E5E7EB]">Cryptographic Parity</h4>
+            <p className="text-xs text-[#AEB7C2] leading-relaxed">
               100% of Phase 2 benchmark JSON, CSV, and log files match their reference SHA-256 hashes with zero drift.
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#30353D] space-y-3 interactive-card-teal shadow-lg">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#70D6C2]">
-              <Info className="w-4 h-4" />
+          <div className="p-5 rounded-2xl glass-card-cinematic space-y-3 interactive-card">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#00C8A0]">
+              <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Strict Methodology</span>
             </div>
-            <h4 className="text-base font-bold text-[#F5F5F4]">Single-Thread CPU Reference</h4>
-            <p className="text-xs text-[#A6ADB7] leading-relaxed">
+            <h4 className="text-base font-bold text-[#E5E7EB]">Single-Thread CPU Reference</h4>
+            <p className="text-xs text-[#AEB7C2] leading-relaxed">
               Speedups are measured against standard single-threaded C++ references (steady_clock) rather than 
               multithreaded MKL/BLAS libraries.
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0D0F12] border border-[#30353D] space-y-3 interactive-card shadow-lg">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#A6ADB7]">
-              <Database className="w-4 h-4" />
+          <div className="p-5 rounded-2xl glass-card-cinematic space-y-3 interactive-card">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#AEB7C2]">
+              <Database className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Confined Artifact Store</span>
             </div>
-            <h4 className="text-base font-bold text-[#F5F5F4]">Read-Only Sandbox</h4>
-            <p className="text-xs text-[#A6ADB7] leading-relaxed">
+            <h4 className="text-base font-bold text-[#E5E7EB]">Read-Only Sandbox</h4>
+            <p className="text-xs text-[#AEB7C2] leading-relaxed">
               FastAPI backend prevents path-traversal and restricts endpoints to verified read-only paths and authorized training queues.
             </p>
           </div>
@@ -667,19 +610,19 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
           story6.isVisible ? 'reveal-visible' : 'reveal-hidden'
         }`}
       >
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-[#171A1F] to-[#0D0F12] border border-[#30353D] shadow-2xl relative overflow-hidden">
+        <div className="p-8 sm:p-12 rounded-3xl glass-card-cinematic relative overflow-hidden">
           {/* Faint Radial Accent */}
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-40 bg-[#76B900]/8 blur-3xl pointer-events-none rounded-full" />
+          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-40 bg-[#00C8A0]/12 blur-3xl pointer-events-none rounded-full" />
 
-          <div className="w-12 h-12 rounded-2xl bg-[#76B900]/15 border border-[#76B900]/30 flex items-center justify-center text-[#76B900] mx-auto mb-6 shadow-sm">
-            <Sparkles className="w-6 h-6" />
+          <div className="w-12 h-12 rounded-2xl bg-[#00C8A0]/15 border border-[#00C8A0]/35 flex items-center justify-center text-[#00C8A0] mx-auto mb-6 shadow-sm">
+            <Sparkles className="w-6 h-6 shrink-0" aria-hidden="true" />
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F5F4] mb-4">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#E5E7EB] mb-4">
             Ready to orchestrate GPU acceleration workloads?
           </h2>
 
-          <p className="text-sm text-[#A6ADB7] max-w-xl mx-auto mb-8 leading-relaxed">
+          <p className="text-sm text-[#AEB7C2] max-w-xl mx-auto mb-8 leading-relaxed">
             Enter the full engineering workspace to configure custom training jobs, profile live hardware 
             telemetry, inspect checkpoints, or test CIFAR-10 inference.
           </p>
@@ -687,18 +630,18 @@ export const ShowcaseExperience: React.FC<ShowcaseExperienceProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button
               onClick={() => onNavigateTab('training_studio')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#76B900] hover:bg-[#8ED11A] text-[#08090B] font-semibold text-sm btn-primary-lift shadow-lg shadow-[#76B900]/15 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00C8A0] hover:bg-[#1ADBB3] text-[#080A0D] font-semibold text-sm btn-primary-lift shadow-lg shadow-[#00C8A0]/20 cursor-pointer"
             >
-              <Flame className="w-4 h-4 fill-[#08090B] stroke-none" />
+              <Flame className="w-4 h-4 fill-[#080A0D] stroke-none shrink-0" aria-hidden="true" />
               <span>Launch Training Studio</span>
             </button>
 
             <button
               onClick={() => onNavigateTab('overview')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#08090B] hover:bg-[#171A1F] text-[#F5F5F4] border border-[#30353D] hover:border-[#76B900]/40 font-medium text-sm transition-all duration-200 cursor-pointer shadow-sm hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0E1217]/90 hover:bg-[#171C22] text-[#E5E7EB] border border-white/15 hover:border-[#00C8A0]/45 font-medium text-sm transition-all duration-200 cursor-pointer shadow-sm hover:-translate-y-0.5"
             >
               <span>Enter Engineering Console</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
         </div>

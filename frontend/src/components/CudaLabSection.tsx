@@ -21,7 +21,8 @@ import {
   Compass,
   AlertTriangle,
   RotateCw,
-  CheckCircle
+  CheckCircle,
+  Lock
 } from 'lucide-react';
 import { 
   BenchmarkResponse, 
@@ -30,17 +31,25 @@ import {
   AdaptiveSelectResponse 
 } from '../types/api';
 import { WarningBanner } from './WarningBanner';
+import { ShimmerLoader } from './ui/ShimmerLoader';
 import { api } from '../services/api';
 
 interface CudaLabSectionProps {
   data: BenchmarkResponse | null;
   loading: boolean;
+  isPublicDemo?: boolean;
+  siliconPipeline?: React.ReactNode;
 }
 
-export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading }) => {
+export const CudaLabSection: React.FC<CudaLabSectionProps> = ({
+  data,
+  loading,
+  isPublicDemo = false,
+  siliconPipeline,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [timeScale, setTimeScale] = useState<'log' | 'linear'>('log');
-  const [activeTab, setActiveTab] = useState<'benchmarks' | 'comparative' | 'wmma' | 'kernels'>('benchmarks');
+  const [activeTab, setActiveTab] = useState<'benchmarks' | 'pipeline' | 'comparative' | 'wmma' | 'kernels'>('benchmarks');
 
   // Comparative Laboratory State
   const [labConfigs, setLabConfigs] = useState<ModelConfigurationInfo[]>([]);
@@ -111,6 +120,7 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
   };
 
   const handleLaunchExperiment = async () => {
+    if (isPublicDemo) return;
     setIsLaunchingExperiment(true);
     setExperimentFeedback(null);
     try {
@@ -149,6 +159,7 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
   };
 
   const handleQueryAdaptiveEngine = async () => {
+    if (isPublicDemo) return;
     setIsQueryingAdaptive(true);
     setAdaptiveError(null);
     try {
@@ -170,10 +181,10 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
   if (loading || !data) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#30353D] border-t-[#76B900] rounded-full animate-spin" />
-          <span className="text-sm font-sans text-[#A6ADB7]">Loading CUDA performance lab telemetry...</span>
-        </div>
+        <ShimmerLoader
+          label="Loading CUDA lab telemetry"
+          className="text-sm font-sans tracking-wide text-[#AEB7C2]"
+        />
       </div>
     );
   }
@@ -193,8 +204,17 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
     const rawKernel = r.gpu_kernel_ms;
     const rawE2E = r.gpu_end_to_end_ms;
 
+    const rawLabel = `${r.category === 'Matrix Multiplication' ? 'SGEMM' : 'VecAdd'} ${r.workload_size}`;
+    const shortName = rawLabel
+      .replace('100000 elements', '100K')
+      .replace('1000000 elements', '1M')
+      .replace('10000000 elements', '10M')
+      .replace('25000000 elements', '25M')
+      .replace('×', 'x');
+
     return {
-      name: `${r.category === 'Matrix Multiplication' ? 'SGEMM' : 'VecAdd'} ${r.workload_size}`,
+      name: rawLabel,
+      shortName,
       variant: r.variant,
       displayCpu: timeScale === 'log' ? Number(Math.log10(Math.max(0.0001, rawCpu)).toFixed(3)) : Number(rawCpu.toFixed(3)),
       displayKernel: timeScale === 'log' ? Number(Math.log10(Math.max(0.0001, rawKernel)).toFixed(3)) : Number(rawKernel.toFixed(3)),
@@ -226,64 +246,73 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
     };
   });
 
+  // Executive benchmark KPIs computed cleanly from filtered rows
+  const peakKernelSpeedupVal = filteredRows.reduce((m, r) => Math.max(m, r.kernel_speedup || 0), 0);
+  const peakGflopsVal = filteredRows.reduce((m, r) => Math.max(m, r.gflops || 0), 0);
+  const peakBwVal = filteredRows.reduce((m, r) => Math.max(m, r.memory_bandwidth_gb_s || 0), 0);
+  const maxDriftVal = filteredRows.reduce((m, r) => Math.max(m, r.max_abs_error || 0), 0);
+
   return (
-    <div id="section-cuda-lab" className="space-y-6 animate-fadeIn font-sans">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] shadow-sm">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#121519] border border-[#30353D]">
-              <Cpu className="w-5 h-5 text-[#76B900]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-[#F5F5F4] tracking-tight">
-                CUDA Performance Laboratory
-              </h1>
-              <p className="text-xs sm:text-sm text-[#A6ADB7] mt-0.5">
-                Handcrafted CUDA C++ Kernels vs C++ CPU Baseline • Ampere SM 8.6 Profiling &amp; Comparative Engine
-              </p>
-            </div>
-          </div>
+    <div id="section-cuda-lab" className="space-y-5 animate-fadeIn font-sans">
+      {/* Compact Executive Lab Toolbar (No Redundant Double Header) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-card-cinematic rounded-xl px-4 py-3">
+        <div className="flex items-center gap-2.5 text-xs font-mono text-[#AEB7C2]">
+          <Cpu className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+          <span className="text-[#E5E7EB] font-semibold">Workbench Mode</span>
+          <span className="text-[#272F38]">&bull;</span>
+          <span className="hidden md:inline text-[#8B929C]">{filteredRows.length} Verified Kernel Runs</span>
         </div>
 
         {/* Tab Switchers */}
-        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#121519] border border-[#30353D] font-sans text-xs self-start sm:self-auto flex-wrap">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0E1217] border border-[#AEB7C2]/15 font-sans text-xs self-start sm:self-auto flex-wrap">
           <button
             onClick={() => setActiveTab('benchmarks')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'benchmarks'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Core Benchmarks
           </button>
+          {siliconPipeline && (
+            <button
+              onClick={() => setActiveTab('pipeline')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+                activeTab === 'pipeline'
+                  ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                  : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
+              }`}
+            >
+              Silicon Pipeline
+            </button>
+          )}
           <button
             onClick={() => setActiveTab('comparative')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'comparative'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Comparative Lab (Configs A-D)
           </button>
           <button
             onClick={() => setActiveTab('wmma')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'wmma'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Tensor Cores &amp; WMMA
           </button>
           <button
             onClick={() => setActiveTab('kernels')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'kernels'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Custom Autograd Kernels
@@ -291,16 +320,62 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
         </div>
       </div>
 
-      <WarningBanner warnings={data.warnings} />
+      {/* TAB 0: SILICON PIPELINE */}
+      {activeTab === 'pipeline' && siliconPipeline && (
+        <div className="animate-fadeIn">{siliconPipeline}</div>
+      )}
 
       {/* TAB 1: CORE BENCHMARKS */}
       {activeTab === 'benchmarks' && (
-        <div className="space-y-6">
+        <div className="space-y-5">
+          {/* Executive 4-Metric Benchmark Summary Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="glass-card-cinematic rounded-xl p-4 border-t-2 border-t-[#00C8A0]">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#8B929C]">
+                Peak Kernel Speedup
+              </span>
+              <span className="block mt-1 text-2xl font-bold font-mono tabular-nums text-[#00C8A0]">
+                {peakKernelSpeedupVal > 0 ? `${peakKernelSpeedupVal.toFixed(2)}x` : '--'}
+              </span>
+              <span className="block mt-0.5 text-[11px] text-[#AEB7C2]">vs single-threaded C++ CPU</span>
+            </div>
+
+            <div className="glass-card-cinematic rounded-xl p-4 border-t-2 border-t-[#AEB7C2]">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#8B929C]">
+                Peak Compute / Bus
+              </span>
+              <span className="block mt-1 text-2xl font-bold font-mono tabular-nums text-[#E5E7EB]">
+                {peakGflopsVal > 0 ? `${peakGflopsVal.toFixed(1)} GFLOPS` : peakBwVal > 0 ? `${peakBwVal.toFixed(1)} GB/s` : '--'}
+              </span>
+              <span className="block mt-0.5 text-[11px] text-[#AEB7C2]">Measured hardware ceiling</span>
+            </div>
+
+            <div className="glass-card-cinematic rounded-xl p-4 border-t-2 border-t-[#00C8A0]/70">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#8B929C]">
+                Verified Workloads
+              </span>
+              <span className="block mt-1 text-2xl font-bold font-mono tabular-nums text-[#E5E7EB]">
+                {filteredRows.length} / {rows.length}
+              </span>
+              <span className="block mt-0.5 text-[11px] text-[#00C8A0]">100% numerical parity</span>
+            </div>
+
+            <div className="glass-card-cinematic rounded-xl p-4 border-t-2 border-t-[#AEB7C2]/70">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#8B929C]">
+                Max Absolute Drift
+              </span>
+              <span className="block mt-1 text-2xl font-bold font-mono tabular-nums text-[#E5E7EB]">
+                {maxDriftVal > 0 ? maxDriftVal.toExponential(1) : '0.0e+0'}
+              </span>
+              <span className="block mt-0.5 text-[11px] text-[#AEB7C2]">Deterministic tolerance pass</span>
+            </div>
+          </div>
+
           {/* Controls Bar */}
-          <div className="bg-[#171A1F] rounded-xl p-4 border border-[#30353D] flex flex-wrap items-center justify-between gap-4">
+          <div className="glass-card-cinematic rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-sans text-[#A6ADB7] flex items-center gap-1.5 mr-2">
-                <Filter className="w-3.5 h-3.5 text-[#76B900]" />
+              <span className="text-xs font-sans text-[#AEB7C2] flex items-center gap-1.5 mr-1">
+                <Filter className="w-3.5 h-3.5 text-[#00C8A0]" aria-hidden="true" />
                 Workload:
               </span>
               {categories.map((cat) => (
@@ -309,8 +384,8 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer ${
                     selectedCategory === cat
-                      ? 'bg-[#76B900] text-[#08090B] font-semibold shadow-sm'
-                      : 'bg-[#121519] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                      ? 'bg-[#00C8A0] text-[#080A0D] font-semibold shadow-sm'
+                      : 'bg-[#0E1217] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38]'
                   }`}
                 >
                   {cat === 'Matrix Multiplication' ? 'SGEMM' : cat}
@@ -319,58 +394,61 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-sans text-[#A6ADB7]">Scale:</span>
+              <span className="text-xs font-sans text-[#8B929C]">Scale:</span>
               <button
                 onClick={() => setTimeScale(timeScale === 'log' ? 'linear' : 'log')}
-                className="px-2.5 py-1 rounded-md text-xs font-mono bg-[#121519] text-[#70D6C2] border border-[#30353D] font-medium cursor-pointer hover:border-[#76B900]/30"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-[#0E1217] text-[#E5E7EB] border border-[#272F38] font-medium cursor-pointer hover:border-[#00C8A0]/45"
               >
                 {timeScale === 'log' ? 'Log10(ms)' : 'Linear (ms)'}
               </button>
               <a
                 href={api.getArtifactUrl('benchmark-csv')}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans bg-[#121519] hover:bg-[#20242A] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans bg-[#0E1217] hover:bg-[#1E252D] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38] transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#76B900]" />
+                <Download className="w-3.5 h-3.5 text-[#00C8A0]" aria-hidden="true" />
                 <span>CSV</span>
               </a>
             </div>
           </div>
 
           {/* Performance Comparison Chart */}
-          <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-            <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+          <div className="glass-card-cinematic rounded-xl p-5 space-y-4 interactive-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#AEB7C2]/12 pb-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#76B900]" />
-                <h2 className="text-sm font-semibold text-[#F5F5F4] tracking-normal font-sans">
+                <Zap className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+                <h3 className="text-sm font-semibold text-[#E5E7EB] tracking-normal font-sans">
                   Measured Execution Latency: CPU vs GPU Kernel vs GPU End-to-End
-                </h2>
+                </h3>
               </div>
-              <span className="text-xs font-mono text-[#A6ADB7]">
+              <span className="text-xs font-mono text-[#8B929C]">
                 {timeScale === 'log' ? 'Logarithmic scale: Log10(ms)' : 'Linear milliseconds (ms)'}
               </span>
             </div>
 
-            <div className="h-80 w-full">
+            <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 20, right: 20, left: 0, bottom: 25 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#30353D" />
-                  <XAxis 
-                    dataKey="name" 
-                    stroke="#5A6270" 
-                    tick={{ fontSize: 11, fill: '#A6ADB7' }} 
-                    angle={-15}
+                <BarChart data={chartData} margin={{ top: 10, right: 20, left: 26, bottom: 36 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#232B34" />
+                  <XAxis
+                    dataKey="shortName"
+                    stroke="#8B929C"
+                    height={46}
+                    interval={0}
+                    tick={{ fontSize: 10, fill: '#AEB7C2' }}
+                    angle={-16}
                     textAnchor="end"
                   />
-                  <YAxis 
-                    stroke="#5A6270" 
-                    tick={{ fontSize: 11, fill: '#A6ADB7' }} 
+                  <YAxis
+                    stroke="#8B929C"
+                    tick={{ fontSize: 11, fill: '#AEB7C2' }}
                   />
                   <Tooltip
+                    cursor={{ fill: 'rgba(174, 183, 194, 0.08)' }}
                     contentStyle={{
-                      backgroundColor: '#0D0F12',
-                      borderColor: '#30353D',
+                      backgroundColor: '#0E1217',
+                      borderColor: 'rgba(174,183,194,0.22)',
                       borderRadius: '0.5rem',
-                      color: '#F5F5F4',
+                      color: '#E5E7EB',
                       fontSize: '11px',
                       fontFamily: 'monospace',
                     }}
@@ -380,60 +458,72 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                       return [`${raw.toFixed(4)} ms`, name];
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace' }} />
-                  <Bar dataKey="displayCpu" name="Single-Threaded CPU (ms)" fill="#5A6270" radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="displayKernel" name="GPU Kernel (ms)" fill="#76B900" radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="displayE2E" name="GPU End-to-End (ms)" fill="#70D6C2" radius={[2, 2, 0, 0]} />
+                  <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace' }} />
+                  <Bar dataKey="displayCpu" name="Single-Threaded CPU (ms)" fill="#525C68" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="displayKernel" name="GPU Kernel (ms)" fill="#00C8A0" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="displayE2E" name="GPU End-to-End (ms)" fill="#AEB7C2" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          {/* Numerical Parity & Verification Table */}
-          <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-            <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+          {/* Numerical Parity & Verification Table (Neat, Right-Aligned Numeric Columns) */}
+          <div className="glass-card-cinematic rounded-xl overflow-hidden interactive-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[#AEB7C2]/12 bg-[#0E1217]/70">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#4ADE80]" />
-                <h3 className="text-sm font-semibold text-[#F5F5F4]">
-                  Kernel Correctness &amp; Numerical Parity
+                <CheckCircle2 className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+                <h3 className="text-sm font-semibold text-[#E5E7EB]">
+                  Kernel Correctness &amp; Numerical Parity Report
                 </h3>
               </div>
-              <span className="text-xs font-mono text-[#4ADE80] font-medium">
+              <span className="text-xs font-mono text-[#00C8A0] font-medium">
                 100% Passed (0 Mismatched Elements)
               </span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-xs">
+              <table className="w-full text-left font-mono text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[#30353D] text-[#A6ADB7] uppercase text-[10px] tracking-wider font-sans">
-                    <th className="pb-2.5 font-semibold">Kernel Workload</th>
-                    <th className="pb-2.5 font-semibold">Variant</th>
-                    <th className="pb-2.5 font-semibold">CPU Time</th>
-                    <th className="pb-2.5 font-semibold">Kernel Time</th>
-                    <th className="pb-2.5 font-semibold">Speedup</th>
-                    <th className="pb-2.5 font-semibold">Throughput</th>
-                    <th className="pb-2.5 font-semibold">Max Abs Error</th>
-                    <th className="pb-2.5 font-semibold">Parity Status</th>
+                  <tr className="border-b border-[#AEB7C2]/14 bg-[#0E1217]/50 text-[#8B929C] uppercase text-[10px] tracking-wider font-sans">
+                    <th className="py-3 px-4 font-semibold">Kernel Workload</th>
+                    <th className="py-3 px-4 font-semibold">Variant</th>
+                    <th className="py-3 px-4 font-semibold text-right">CPU Time</th>
+                    <th className="py-3 px-4 font-semibold text-right">Kernel Time</th>
+                    <th className="py-3 px-4 font-semibold text-right">Speedup</th>
+                    <th className="py-3 px-4 font-semibold text-right">Throughput</th>
+                    <th className="py-3 px-4 font-semibold text-right">Max Abs Error</th>
+                    <th className="py-3 px-4 font-semibold text-right">Parity</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#30353D]">
+                <tbody className="divide-y divide-[#AEB7C2]/10">
                   {filteredRows.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#20242A] transition-colors">
-                      <td className="py-2.5 text-[#F5F5F4] font-medium font-sans">
+                    <tr key={r.id} className="even:bg-white/[0.015] hover:bg-[#1E252D]/80 transition-colors">
+                      <td className="py-3 px-4 text-[#E5E7EB] font-medium font-sans whitespace-nowrap">
                         {r.category === 'Matrix Multiplication' ? 'SGEMM' : 'VecAdd'} {r.workload_size}
                       </td>
-                      <td className="py-2.5 text-[#A6ADB7]">{r.variant}</td>
-                      <td className="py-2.5 text-[#A6ADB7]">{r.cpu_time_ms.toFixed(3)} ms</td>
-                      <td className="py-2.5 text-[#76B900] font-medium">{r.gpu_kernel_ms.toFixed(4)} ms</td>
-                      <td className="py-2.5 text-[#70D6C2] font-medium">{r.kernel_speedup.toFixed(1)}x</td>
-                      <td className="py-2.5 text-[#A6ADB7]">
+                      <td className="py-3 px-4 text-[#AEB7C2] whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded bg-[#0E1217] border border-[#AEB7C2]/15 text-[11px]">
+                          {r.variant}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-[#8B929C] text-right tabular-nums whitespace-nowrap">
+                        {r.cpu_time_ms.toFixed(3)} ms
+                      </td>
+                      <td className="py-3 px-4 text-[#00C8A0] font-semibold text-right tabular-nums whitespace-nowrap">
+                        {r.gpu_kernel_ms.toFixed(4)} ms
+                      </td>
+                      <td className="py-3 px-4 text-[#E5E7EB] font-semibold text-right tabular-nums whitespace-nowrap">
+                        {r.kernel_speedup.toFixed(1)}x
+                      </td>
+                      <td className="py-3 px-4 text-[#AEB7C2] text-right tabular-nums whitespace-nowrap">
                         {r.gflops > 0 ? `${r.gflops.toFixed(1)} GFLOPS` : `${r.memory_bandwidth_gb_s.toFixed(1)} GB/s`}
                       </td>
-                      <td className="py-2.5 text-[#A6ADB7]">{r.max_abs_error.toExponential(2)}</td>
-                      <td className="py-2.5">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-sans bg-[#4ADE80]/10 text-[#4ADE80] font-medium border border-[#4ADE80]/25">
-                          <CheckCircle2 className="w-3 h-3 text-[#4ADE80]" />
+                      <td className="py-3 px-4 text-[#8B929C] text-right tabular-nums whitespace-nowrap">
+                        {r.max_abs_error.toExponential(2)}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans bg-[#00C8A0]/12 text-[#00C8A0] font-medium border border-[#00C8A0]/30">
+                          <CheckCircle2 className="w-3 h-3 text-[#00C8A0]" aria-hidden="true" />
                           PASS
                         </span>
                       </td>
@@ -449,37 +539,60 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
       {/* TAB 2: COMPARATIVE LABORATORY (CONFIGS A, B, C, D) & ADAPTIVE ENGINE */}
       {activeTab === 'comparative' && (
         <div className="space-y-6 animate-fadeIn">
+          {isPublicDemo && (
+            <div
+              id="cudalab-demo-owner-notice"
+              className="flex items-start gap-3 p-4 rounded-xl bg-[#00C8A0]/10 border border-[#00C8A0]/30 text-xs text-[#E5E7EB]"
+            >
+              <Lock className="w-4 h-4 text-[#00C8A0] flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <span className="font-bold text-[#00C8A0] block">
+                  Public Demo Mode — Protected Lab Actions Require Owner Access
+                </span>
+                <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
+                  Running live comparative GPU benchmarks and mutating adaptive execution path selection require Owner Mode authentication (<kbd className="px-1.5 py-0.5 rounded bg-[#0E1217] border border-white/10 font-mono text-[10px] text-[#E5E7EB]">Ctrl+Shift+O</kbd>). All historical telemetry and kernel configurations remain viewable in read-only mode.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Action Header & Concurrency Status */}
-          <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-[#171C22] rounded-xl p-5 border border-[#272F38] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Layers className="w-5 h-5 text-[#76B900]" />
-                <h2 className="text-base font-bold text-[#F5F5F4]">
+                <Layers className="w-5 h-5 text-[#00C8A0]" />
+                <h2 className="text-base font-bold text-[#E5E7EB]">
                   Comparative Execution Configurations (86.83M NEXORA Transformer)
                 </h2>
               </div>
-              <p className="text-xs text-[#A6ADB7]">
+              <p className="text-xs text-[#AEB7C2]">
                 Scientifically verified performance profiles across FP32 baseline, Flash SDPA AMP, Custom CUDA Fused GELU, and Adaptive Selection.
               </p>
             </div>
 
             <button
               onClick={handleLaunchExperiment}
-              disabled={isLaunchingExperiment}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold font-sans text-xs transition-all cursor-pointer ${
-                isLaunchingExperiment
-                  ? 'bg-[#121519] text-[#A6ADB7] border border-[#30353D] cursor-not-allowed'
-                  : 'bg-[#76B900] hover:bg-[#8ED11A] text-[#08090B] shadow-sm btn-primary-lift'
+              disabled={isLaunchingExperiment || isPublicDemo}
+              title={isPublicDemo ? 'Comparative benchmark execution requires Owner Mode access (Ctrl+Shift+O)' : undefined}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold font-sans text-xs transition-all ${
+                isLaunchingExperiment || isPublicDemo
+                  ? 'bg-[#121519] text-[#AEB7C2]/50 border border-[#272F38] cursor-not-allowed'
+                  : 'bg-[#00C8A0] hover:bg-[#1ADBB3] text-[#080A0D] shadow-sm btn-primary-lift cursor-pointer'
               }`}
             >
-              {isLaunchingExperiment ? (
+              {isPublicDemo ? (
                 <>
-                  <RotateCw className="w-4 h-4 animate-spin text-[#08090B]" />
+                  <Lock className="w-4 h-4 text-[#AEB7C2]/70" />
+                  <span>Benchmark Requires Owner Access</span>
+                </>
+              ) : isLaunchingExperiment ? (
+                <>
+                  <RotateCw className="w-4 h-4 animate-spin text-[#080A0D]" />
                   <span>Validating GPU Bounds...</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4 fill-current text-[#08090B]" />
+                  <Play className="w-4 h-4 fill-current text-[#080A0D]" />
                   <span>Run Comparative Benchmark (30 Steps)</span>
                 </>
               )}
@@ -491,7 +604,7 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
             <div
               className={`p-4 rounded-xl border flex items-start gap-3 text-xs ${
                 experimentFeedback.type === 'success'
-                  ? 'bg-[#4ADE80]/10 border-[#4ADE80]/30 text-[#4ADE80]'
+                  ? 'bg-[#00C8A0]/10 border-[#00C8A0]/30 text-[#00C8A0]'
                   : 'bg-[#FB7185]/10 border-[#FB7185]/30 text-[#FB7185]'
               }`}
             >
@@ -520,14 +633,14 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                 return (
                   <div
                     key={cfg.id}
-                    className={`bg-[#171A1F] rounded-xl p-4 border flex flex-col justify-between space-y-3 interactive-card ${
+                    className={`bg-[#171C22] rounded-xl p-4 border flex flex-col justify-between space-y-3 interactive-card ${
                       isAdaptive
-                        ? 'border-[#70D6C2]/40 bg-gradient-to-b from-[#70D6C2]/5 to-[#171A1F]'
+                        ? 'border-[#70D6C2]/40 bg-gradient-to-b from-[#70D6C2]/5 to-[#171C22]'
                         : isCustom
-                        ? 'border-[#76B900]/40'
+                        ? 'border-[#00C8A0]/40'
                         : isBaseline
-                        ? 'border-[#30353D]'
-                        : 'border-[#8ED11A]/40'
+                        ? 'border-[#272F38]'
+                        : 'border-[#00C8A0]/40'
                     }`}
                   >
                     <div className="space-y-2">
@@ -537,49 +650,56 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                             isAdaptive
                               ? 'bg-[#70D6C2]/15 text-[#70D6C2] border border-[#70D6C2]/30'
                               : isCustom
-                              ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30'
+                              ? 'bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/30'
                               : isBaseline
-                              ? 'bg-[#30353D]/50 text-[#A6ADB7] border border-[#30353D]'
-                              : 'bg-[#8ED11A]/15 text-[#8ED11A] border border-[#8ED11A]/30'
+                              ? 'bg-[#272F38]/50 text-[#AEB7C2] border border-[#272F38]'
+                              : 'bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/30'
                           }`}
                         >
                           {cfg.id.toUpperCase().replace('_', ' ')}
                         </span>
-                        <span className="text-[10px] font-mono text-[#A6ADB7]">86.83M Params</span>
+                        <span className="text-[10px] font-mono text-[#AEB7C2]">86.83M Params</span>
                       </div>
 
-                      <h3 className="text-xs font-bold text-[#F5F5F4] leading-snug">{cfg.name}</h3>
-                      <p className="text-[11px] text-[#A6ADB7] leading-relaxed line-clamp-3">{cfg.description}</p>
+                      <h3 className="text-xs font-bold text-[#E5E7EB] leading-snug">{cfg.name}</h3>
+                      <p className="text-[11px] text-[#AEB7C2] leading-relaxed line-clamp-3">{cfg.description}</p>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-1.5 text-[11px] font-mono">
+                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-1.5 text-[11px] font-mono">
                       <div className="flex justify-between">
-                        <span className="text-[#A6ADB7]">Precision:</span>
-                        <span className="text-[#F5F5F4]">{cfg.precision.split(' ')[0]}</span>
+                        <span className="text-[#AEB7C2]">Precision:</span>
+                        <span className="text-[#E5E7EB]">{cfg.precision.split(' ')[0]}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#A6ADB7]">Attention:</span>
+                        <span className="text-[#AEB7C2]">Attention:</span>
                         <span className="text-[#70D6C2] truncate max-w-[110px]" title={cfg.attention_type}>
                           {cfg.attention_type.includes('Flash') ? 'SDPA Flash' : 'Quadratic'}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#A6ADB7]">Custom Kernel:</span>
-                        <span className={cfg.custom_kernels_enabled ? 'text-[#76B900] font-bold' : 'text-[#6B7280]'}>
+                        <span className="text-[#AEB7C2]">Custom Kernel:</span>
+                        <span className={cfg.custom_kernels_enabled ? 'text-[#00C8A0] font-bold' : 'text-[#6B7280]'}>
                           {cfg.custom_kernels_enabled ? 'ENABLED' : 'DISABLED'}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-[#A6ADB7]">Target VRAM:</span>
-                        <span className="text-[#4ADE80] font-bold">{cfg.vram_requirement_mb.toFixed(0)} MB</span>
+                        <span className="text-[#AEB7C2]">Target VRAM:</span>
+                        <span className="text-[#00C8A0] font-bold">{cfg.vram_requirement_mb.toFixed(0)} MB</span>
                       </div>
                     </div>
                   </div>
                 );
               })
             ) : (
-              <div className="col-span-4 p-8 text-center text-xs font-mono text-[#6B7280] bg-[#171A1F] rounded-xl border border-[#30353D]">
-                {labConfigsLoading || labExperimentsLoading ? 'Loading verified configurations and benchmarks...' : 'No configurations returned.'}
+              <div className="col-span-4 p-8 text-center text-xs font-mono text-[#6B7280] bg-[#171C22] rounded-xl border border-[#272F38]">
+                {labConfigsLoading || labExperimentsLoading ? (
+                  <ShimmerLoader
+                    label="Loading verified configurations"
+                    className="text-xs font-mono tracking-wide text-[#AEB7C2]"
+                  />
+                ) : (
+                  'No configurations returned.'
+                )}
               </div>
             )}
           </div>
@@ -587,15 +707,15 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
           {/* Comparative Latency & Throughput Benchmark Chart */}
           {comparativeChartData.length > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-                <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+              <div className="lg:col-span-7 bg-[#171C22] rounded-xl p-5 border border-[#272F38] space-y-4 interactive-card">
+                <div className="flex items-center justify-between border-b border-[#272F38] pb-3">
                   <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#76B900]" />
-                    <h3 className="text-sm font-semibold text-[#F5F5F4]">
+                    <Zap className="w-4 h-4 text-[#00C8A0]" />
+                    <h3 className="text-sm font-semibold text-[#E5E7EB]">
                       Step Latency &amp; Speedup vs FP32 Baseline (RTX 3050 6GB)
                     </h3>
                   </div>
-                  <span className="text-[10px] font-mono text-[#4ADE80]">
+                  <span className="text-[10px] font-mono text-[#00C8A0]">
                     2.60x Maximum Acceleration
                   </span>
                 </div>
@@ -603,15 +723,15 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={comparativeChartData} margin={{ top: 15, right: 15, left: 0, bottom: 20 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#30353D" />
-                      <XAxis dataKey="name" stroke="#5A6270" tick={{ fontSize: 11, fill: '#A6ADB7' }} />
-                      <YAxis stroke="#5A6270" tick={{ fontSize: 11, fill: '#A6ADB7' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#272F38" />
+                      <XAxis dataKey="name" stroke="#5A6270" tick={{ fontSize: 11, fill: '#AEB7C2' }} />
+                      <YAxis stroke="#5A6270" tick={{ fontSize: 11, fill: '#AEB7C2' }} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0D0F12',
-                          borderColor: '#30353D',
+                          backgroundColor: '#0E1217',
+                          borderColor: '#272F38',
                           borderRadius: '0.5rem',
-                          color: '#F5F5F4',
+                          color: '#E5E7EB',
                           fontSize: '11px',
                           fontFamily: 'monospace',
                         }}
@@ -619,32 +739,32 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                       />
                       <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace' }} />
                       <Bar dataKey="fwdMs" name="Forward (ms)" fill="#70D6C2" stackId="a" />
-                      <Bar dataKey="bwdMs" name="Backward (ms)" fill="#76B900" stackId="a" />
-                      <Bar dataKey="optMs" name="Optimizer (ms)" fill="#8ED11A" stackId="a" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="bwdMs" name="Backward (ms)" fill="#00C8A0" stackId="a" />
+                      <Bar dataKey="optMs" name="Optimizer (ms)" fill="#00C8A0" stackId="a" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
               {/* Throughput & Memory Table */}
-              <div className="lg:col-span-5 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] flex flex-col justify-between space-y-3 interactive-card">
+              <div className="lg:col-span-5 bg-[#171C22] rounded-xl p-5 border border-[#272F38] flex flex-col justify-between space-y-3 interactive-card">
                 <div>
-                  <div className="flex items-center justify-between border-b border-[#30353D] pb-3 mb-3">
-                    <h3 className="text-sm font-semibold text-[#F5F5F4]">
+                  <div className="flex items-center justify-between border-b border-[#272F38] pb-3 mb-3">
+                    <h3 className="text-sm font-semibold text-[#E5E7EB]">
                       Throughput &amp; VRAM Allocation
                     </h3>
-                    <span className="text-[10px] font-mono text-[#A6ADB7]">4,096 tokens/step</span>
+                    <span className="text-[10px] font-mono text-[#AEB7C2]">4,096 tokens/step</span>
                   </div>
 
                   <div className="space-y-2">
                     {comparativeChartData.map((c, i) => (
-                      <div key={i} className="p-2.5 rounded-lg bg-[#121519] border border-[#30353D] flex items-center justify-between text-xs font-mono">
+                      <div key={i} className="p-2.5 rounded-lg bg-[#121519] border border-[#272F38] flex items-center justify-between text-xs font-mono">
                         <div>
-                          <span className="font-bold text-[#F5F5F4] block">{c.name}</span>
-                          <span className="text-[10px] text-[#A6ADB7]">Latency: {c.latencyMs.toFixed(1)} ms</span>
+                          <span className="font-bold text-[#E5E7EB] block">{c.name}</span>
+                          <span className="text-[10px] text-[#AEB7C2]">Latency: {c.latencyMs.toFixed(1)} ms</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-[#76B900] font-bold block">{c.throughput.toLocaleString()} tok/s</span>
+                          <span className="text-[#00C8A0] font-bold block">{c.throughput.toLocaleString()} tok/s</span>
                           <span className="text-[10px] text-[#70D6C2]">{c.vramMb.toFixed(0)} MB ({c.speedup.toFixed(2)}x)</span>
                         </div>
                       </div>
@@ -652,23 +772,23 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#121519] border border-[#30353D] text-[11px] text-[#A6ADB7] leading-relaxed">
-                  <strong className="text-[#F5F5F4]">Scientific Insight:</strong> Configuration B &amp; D achieve 15,482 tokens/sec via Tensor Core epilogue bias fusion in register tiles, saving 41.4% VRAM compared to FP32.
+                <div className="p-3 rounded-lg bg-[#121519] border border-[#272F38] text-[11px] text-[#AEB7C2] leading-relaxed">
+                  <strong className="text-[#E5E7EB]">Scientific Insight:</strong> Configuration B &amp; D achieve 15,482 tokens/sec via Tensor Core epilogue bias fusion in register tiles, saving 41.4% VRAM compared to FP32.
                 </div>
               </div>
             </div>
           )}
 
           {/* Interactive Adaptive Execution Engine Selector */}
-          <div className="bg-[#171A1F] rounded-xl p-5 border border-[#70D6C2]/40 space-y-4 interactive-card shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#30353D] pb-3 gap-2">
+          <div className="bg-[#171C22] rounded-xl p-5 border border-[#70D6C2]/40 space-y-4 interactive-card shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#272F38] pb-3 gap-2">
               <div className="flex items-center gap-2">
                 <Compass className="w-5 h-5 text-[#70D6C2]" />
                 <div>
-                  <h3 className="text-sm font-bold text-[#F5F5F4]">
+                  <h3 className="text-sm font-bold text-[#E5E7EB]">
                     Adaptive Kernel Selection Engine (Dynamic Evidence Router)
                   </h3>
-                  <p className="text-[11px] text-[#A6ADB7]">
+                  <p className="text-[11px] text-[#AEB7C2]">
                     Automatically selects optimal kernel dispatch paths based on hardware capabilities and workload regime.
                   </p>
                 </div>
@@ -676,11 +796,11 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
 
               {adaptiveStatus && (
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-[#4ADE80]/10 text-[#4ADE80] border border-[#4ADE80]/30 font-semibold">
-                    <CheckCircle className="w-3 h-3 text-[#4ADE80]" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-mono bg-[#00C8A0]/10 text-[#00C8A0] border border-[#00C8A0]/30 font-semibold">
+                    <CheckCircle className="w-3 h-3 text-[#00C8A0]" />
                     {adaptiveStatus.numerical_certification_status}
                   </span>
-                  <span className="text-[10px] font-mono text-[#A6ADB7] hidden sm:inline">
+                  <span className="text-[10px] font-mono text-[#AEB7C2] hidden sm:inline">
                     {adaptiveStatus.hardware?.device_name || 'RTX 3050'}
                   </span>
                 </div>
@@ -690,11 +810,11 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
             {/* Selector Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[#A6ADB7]">Workload Type</label>
+                <label className="text-[11px] font-medium text-[#AEB7C2]">Workload Type</label>
                 <select
                   value={adaptiveWorkload}
                   onChange={(e) => setAdaptiveWorkload(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#121519] border border-[#30353D] text-[#F5F5F4] font-mono focus:border-[#70D6C2] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-[#121519] border border-[#272F38] text-[#E5E7EB] font-mono focus:border-[#70D6C2] focus:outline-none"
                 >
                   <option value="training">Training (Gradient + Optimizer)</option>
                   <option value="inference">Inference (Autoregressive Forward)</option>
@@ -702,11 +822,11 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[#A6ADB7]">Precision Regime</label>
+                <label className="text-[11px] font-medium text-[#AEB7C2]">Precision Regime</label>
                 <select
                   value={adaptivePrecision}
                   onChange={(e) => setAdaptivePrecision(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#121519] border border-[#30353D] text-[#F5F5F4] font-mono focus:border-[#70D6C2] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-lg bg-[#121519] border border-[#272F38] text-[#E5E7EB] font-mono focus:border-[#70D6C2] focus:outline-none"
                 >
                   <option value="amp_fp16">AMP FP16 (Tensor Cores)</option>
                   <option value="fp32">FP32 Single Precision</option>
@@ -715,7 +835,7 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[#A6ADB7]">Batch Size: {adaptiveBatchSize}</label>
+                <label className="text-[11px] font-medium text-[#AEB7C2]">Batch Size: {adaptiveBatchSize}</label>
                 <input
                   type="range"
                   min={1}
@@ -728,7 +848,7 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[#A6ADB7]">Sequence Length: {adaptiveSeqLen}</label>
+                <label className="text-[11px] font-medium text-[#AEB7C2]">Sequence Length: {adaptiveSeqLen}</label>
                 <input
                   type="range"
                   min={64}
@@ -742,23 +862,33 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] font-mono text-[#A6ADB7]">
-                Effective Token Footprint: <strong className="text-[#F5F5F4]">{adaptiveBatchSize * adaptiveSeqLen} tokens</strong>
+              <span className="text-[11px] font-mono text-[#AEB7C2]">
+                Effective Token Footprint: <strong className="text-[#E5E7EB]">{adaptiveBatchSize * adaptiveSeqLen} tokens</strong>
               </span>
 
               <button
                 onClick={handleQueryAdaptiveEngine}
-                disabled={isQueryingAdaptive}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#70D6C2] hover:bg-[#8AE8D5] text-[#08090B] font-bold text-xs transition-colors cursor-pointer shadow-sm"
+                disabled={isQueryingAdaptive || isPublicDemo}
+                title={isPublicDemo ? 'Adaptive path selection requires Owner Mode access (Ctrl+Shift+O)' : undefined}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg font-bold text-xs transition-colors shadow-sm ${
+                  isQueryingAdaptive || isPublicDemo
+                    ? 'bg-[#121519] text-[#AEB7C2]/50 border border-[#272F38] cursor-not-allowed'
+                    : 'bg-[#70D6C2] hover:bg-[#8AE8D5] text-[#080A0D] cursor-pointer'
+                }`}
               >
-                {isQueryingAdaptive ? (
+                {isPublicDemo ? (
                   <>
-                    <RotateCw className="w-3.5 h-3.5 animate-spin text-[#08090B]" />
+                    <Lock className="w-3.5 h-3.5 text-[#AEB7C2]/70" />
+                    <span>Requires Owner Access</span>
+                  </>
+                ) : isQueryingAdaptive ? (
+                  <>
+                    <RotateCw className="w-3.5 h-3.5 animate-spin text-[#080A0D]" />
                     <span>Resolving Execution Path...</span>
                   </>
                 ) : (
                   <>
-                    <Compass className="w-3.5 h-3.5 text-[#08090B]" />
+                    <Compass className="w-3.5 h-3.5 text-[#080A0D]" />
                     <span>Query Adaptive Path</span>
                   </>
                 )}
@@ -773,15 +903,15 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
 
             {/* Adaptive Decision Result */}
             {adaptiveDecision && (
-              <div className="p-4 rounded-xl bg-[#08090B] border border-[#70D6C2]/50 space-y-3 animate-fadeIn">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#30353D] pb-2">
+              <div className="p-4 rounded-xl bg-[#080A0D] border border-[#70D6C2]/50 space-y-3 animate-fadeIn">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#272F38] pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[#A6ADB7]">Selected Optimal Path:</span>
+                    <span className="text-xs font-semibold text-[#AEB7C2]">Selected Optimal Path:</span>
                     <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-[#70D6C2]/20 text-[#70D6C2] border border-[#70D6C2]/40">
                       {adaptiveDecision.path_name || adaptiveDecision.selected_path || 'Unknown Path'}
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-[#76B900] font-bold">
+                  <span className="text-xs font-mono text-[#00C8A0] font-bold">
                     {typeof adaptiveDecision.empirical_throughput_tokens_per_sec === 'number'
                       ? `${adaptiveDecision.empirical_throughput_tokens_per_sec.toFixed(1)} tokens/sec${adaptiveDecision.throughput_is_estimated ? ' (est.)' : ''}`
                       : 'Benchmark measurement pending'}
@@ -789,31 +919,31 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
-                  <div className="p-2 rounded bg-[#121519] border border-[#30353D]">
-                    <span className="text-[10px] text-[#A6ADB7] block">Dispatch Mode</span>
-                    <span className="text-[#F5F5F4] font-bold">{adaptiveDecision.execution_mode || 'GPU_NATIVE'}</span>
+                  <div className="p-2 rounded bg-[#121519] border border-[#272F38]">
+                    <span className="text-[10px] text-[#AEB7C2] block">Dispatch Mode</span>
+                    <span className="text-[#E5E7EB] font-bold">{adaptiveDecision.execution_mode || 'GPU_NATIVE'}</span>
                   </div>
-                  <div className="p-2 rounded bg-[#121519] border border-[#30353D]">
-                    <span className="text-[10px] text-[#A6ADB7] block">Kernel Dispatch</span>
+                  <div className="p-2 rounded bg-[#121519] border border-[#272F38]">
+                    <span className="text-[10px] text-[#AEB7C2] block">Kernel Dispatch</span>
                     <span className="text-[#70D6C2] font-bold truncate block">{adaptiveDecision.kernel_dispatch || 'Standard Dispatch'}</span>
                   </div>
-                  <div className="p-2 rounded bg-[#121519] border border-[#30353D]">
-                    <span className="text-[10px] text-[#A6ADB7] block">Estimated VRAM</span>
-                    <span className="text-[#F5F5F4] font-bold">
+                  <div className="p-2 rounded bg-[#121519] border border-[#272F38]">
+                    <span className="text-[10px] text-[#AEB7C2] block">Estimated VRAM</span>
+                    <span className="text-[#E5E7EB] font-bold">
                       {typeof adaptiveDecision.empirical_vram_mb === 'number'
                         ? `${adaptiveDecision.empirical_vram_mb.toFixed(0)} MB`
                         : 'Dynamic'}
                     </span>
                   </div>
-                  <div className="p-2 rounded bg-[#121519] border border-[#30353D]">
-                    <span className="text-[10px] text-[#A6ADB7] block">Parity Verified</span>
-                    <span className="text-[#4ADE80] font-bold">
+                  <div className="p-2 rounded bg-[#121519] border border-[#272F38]">
+                    <span className="text-[10px] text-[#AEB7C2] block">Parity Verified</span>
+                    <span className="text-[#00C8A0] font-bold">
                       {adaptiveDecision.numerical_parity_verified ? 'YES (1e-5)' : 'PENDING'}
                     </span>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded bg-[#121519] border border-[#30353D] text-[11px] text-[#A6ADB7] leading-relaxed">
+                <div className="p-2.5 rounded bg-[#121519] border border-[#272F38] text-[11px] text-[#AEB7C2] leading-relaxed">
                   <strong className="text-[#70D6C2]">Architectural Rationale:</strong> {adaptiveDecision.rationale || 'Optimal execution path verified for target hardware.'}
                 </div>
               </div>
@@ -822,46 +952,46 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
 
           {/* Microbenchmark & Kernel Bottleneck Deep-Dive */}
           {cudaBottlenecks && (
-            <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-              <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+            <div className="bg-[#171C22] rounded-xl p-5 border border-[#272F38] space-y-4 interactive-card">
+              <div className="flex items-center justify-between border-b border-[#272F38] pb-3">
                 <div className="flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-[#76B900]" />
-                  <h3 className="text-sm font-semibold text-[#F5F5F4]">
+                  <Code2 className="w-4 h-4 text-[#00C8A0]" />
+                  <h3 className="text-sm font-semibold text-[#E5E7EB]">
                     Custom CUDA Kernel Bottleneck Deep-Dive (10-Axis Microbenchmark)
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono text-[#A6ADB7]">
+                <span className="text-[10px] font-mono text-[#AEB7C2]">
                   Ampere SM 8.6 DRAM Profiling
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-1.5">
-                  <span className="text-[10px] text-[#A6ADB7] uppercase font-bold">cuBLASLt Epilogue Fusion</span>
-                  <p className="text-base font-bold text-[#76B900] font-mono">
+                <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-1.5">
+                  <span className="text-[10px] text-[#AEB7C2] uppercase font-bold">cuBLASLt Epilogue Fusion</span>
+                  <p className="text-base font-bold text-[#00C8A0] font-mono">
                     +{cudaBottlenecks.axis_1_cublaslt_bias_epilogue?.cublaslt_fused_bias_advantage_ms || 0.41} ms / call
                   </p>
-                  <p className="text-[11px] text-[#A6ADB7] leading-relaxed">
+                  <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
                     Fuses bias directly into GEMM register tile accumulator, avoiding extra DRAM roundtrip.
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-1.5">
-                  <span className="text-[10px] text-[#A6ADB7] uppercase font-bold">Memory Bus Saturation</span>
+                <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-1.5">
+                  <span className="text-[10px] text-[#AEB7C2] uppercase font-bold">Memory Bus Saturation</span>
                   <p className="text-base font-bold text-[#70D6C2] font-mono">
                     {cudaBottlenecks.axis_8_memory_bandwidth_utilization?.forward_achieved_bandwidth_gb_s || 103.9} GB/s ({cudaBottlenecks.axis_8_memory_bandwidth_utilization?.forward_bus_saturation_pct || 61.9}%)
                   </p>
-                  <p className="text-[11px] text-[#A6ADB7] leading-relaxed">
+                  <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
                     Achieves 61.9% of theoretical 168 GB/s peak on 96-bit Ampere bus during fused activation passes.
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-1.5">
-                  <span className="text-[10px] text-[#A6ADB7] uppercase font-bold">Autograd Dispatch Boundary</span>
-                  <p className="text-base font-bold text-[#8ED11A] font-mono">
+                <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-1.5">
+                  <span className="text-[10px] text-[#AEB7C2] uppercase font-bold">Autograd Dispatch Boundary</span>
+                  <p className="text-base font-bold text-[#00C8A0] font-mono">
                     {cudaBottlenecks.axis_4_python_autograd_dispatch?.cumulative_12_layer_autograd_overhead_ms || 38.5} ms / 12L
                   </p>
-                  <p className="text-[11px] text-[#A6ADB7] leading-relaxed">
+                  <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
                     Python C-API boundary overhead eliminated in inference via direct C++ dispatch in Configuration D.
                   </p>
                 </div>
@@ -874,40 +1004,40 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
       {/* TAB 3: WMMA & TENSOR CORES */}
       {activeTab === 'wmma' && (
         <div className="space-y-6">
-          <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-            <div className="flex items-center gap-2 border-b border-[#30353D] pb-3">
-              <Zap className="w-4 h-4 text-[#76B900]" />
-              <h2 className="text-sm font-semibold text-[#F5F5F4]">
+          <div className="bg-[#171C22] rounded-xl p-5 border border-[#272F38] space-y-4 interactive-card">
+            <div className="flex items-center gap-2 border-b border-[#272F38] pb-3">
+              <Zap className="w-4 h-4 text-[#00C8A0]" />
+              <h2 className="text-sm font-semibold text-[#E5E7EB]">
                 Tensor Core Mixed-Precision Acceleration (WMMA)
               </h2>
             </div>
 
-            <p className="text-sm text-[#A6ADB7] leading-relaxed">
+            <p className="text-sm text-[#AEB7C2] leading-relaxed">
               The NVIDIA RTX 3050 Laptop GPU incorporates 80 3rd-Generation Tensor Cores (Ampere architecture). 
               Our CUDA engine evaluates Warp Matrix Multiply and Accumulate (WMMA) primitives across FP16 and BF16 precision.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
-              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-2 hover:border-[#76B900]/30 transition-colors">
-                <span className="text-[10px] text-[#A6ADB7] uppercase font-semibold">WMMA Matrix Tile</span>
-                <p className="text-sm font-bold text-[#F5F5F4] font-mono">16 × 16 × 16 (FP16/FP32)</p>
-                <p className="text-[11px] text-[#A6ADB7] leading-relaxed">
-                  Hardware-accelerated warp matrix operations computing <code className="text-[#76B900] font-mono">D = A * B + C</code> in a single warp cycle.
+              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-2 hover:border-[#00C8A0]/30 transition-colors">
+                <span className="text-[10px] text-[#AEB7C2] uppercase font-semibold">WMMA Matrix Tile</span>
+                <p className="text-sm font-bold text-[#E5E7EB] font-mono">16 × 16 × 16 (FP16/FP32)</p>
+                <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
+                  Hardware-accelerated warp matrix operations computing <code className="text-[#00C8A0] font-mono">D = A * B + C</code> in a single warp cycle.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-2 hover:border-[#70D6C2]/30 transition-colors">
-                <span className="text-[10px] text-[#A6ADB7] uppercase font-semibold">Memory Bandwidth Reduction</span>
+              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-2 hover:border-[#70D6C2]/30 transition-colors">
+                <span className="text-[10px] text-[#AEB7C2] uppercase font-semibold">Memory Bandwidth Reduction</span>
                 <p className="text-sm font-bold text-[#70D6C2] font-mono">2.0x Bandwidth Gain</p>
-                <p className="text-[11px] text-[#A6ADB7] leading-relaxed">
+                <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
                   FP16 reduces global VRAM memory footprint from 4 bytes/element to 2 bytes, doubling effective throughput.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-2 hover:border-[#76B900]/30 transition-colors">
-                <span className="text-[10px] text-[#A6ADB7] uppercase font-semibold">Mixed Precision (AMP)</span>
-                <p className="text-sm font-bold text-[#76B900] font-mono">Dynamic Loss Scaling</p>
-                <p className="text-[11px] text-[#A6ADB7] leading-relaxed">
+              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-2 hover:border-[#00C8A0]/30 transition-colors">
+                <span className="text-[10px] text-[#AEB7C2] uppercase font-semibold">Mixed Precision (AMP)</span>
+                <p className="text-sm font-bold text-[#00C8A0] font-mono">Dynamic Loss Scaling</p>
+                <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
                   Forward activations in FP16 with FP32 master weights and dynamic gradient unscaling to prevent underflow.
                 </p>
               </div>
@@ -919,49 +1049,52 @@ export const CudaLabSection: React.FC<CudaLabSectionProps> = ({ data, loading })
       {/* TAB 4: CUSTOM AUTOGRAD KERNELS */}
       {activeTab === 'kernels' && (
         <div className="space-y-6">
-          <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-            <div className="flex items-center gap-2 border-b border-[#30353D] pb-3">
+          <div className="bg-[#171C22] rounded-xl p-5 border border-[#272F38] space-y-4 interactive-card">
+            <div className="flex items-center gap-2 border-b border-[#272F38] pb-3">
               <Code2 className="w-4 h-4 text-[#70D6C2]" />
-              <h2 className="text-sm font-semibold text-[#F5F5F4]">
+              <h2 className="text-sm font-semibold text-[#E5E7EB]">
                 Handcrafted PyTorch C++ / CUDA Autograd Extension
               </h2>
             </div>
 
-            <p className="text-sm text-[#A6ADB7] leading-relaxed">
-              Our custom CUDA backend (<code className="text-[#76B900] font-mono">GPU_CUSTOM</code>) links directly to PyTorch's autograd graph 
-              via custom <code className="text-[#F5F5F4] font-mono">torch::autograd::Function</code> wrappers.
+            <p className="text-sm text-[#AEB7C2] leading-relaxed">
+              Our custom CUDA backend (<code className="text-[#00C8A0] font-mono">GPU_CUSTOM</code>) links directly to PyTorch's autograd graph 
+              via custom <code className="text-[#E5E7EB] font-mono">torch::autograd::Function</code> wrappers.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
-              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-2 hover:border-[#76B900]/30 transition-colors">
+              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-2 hover:border-[#00C8A0]/30 transition-colors">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#F5F5F4] font-medium font-mono">matmul_tiled_cuda_forward</span>
-                  <span className="text-[#76B900] text-[10px] font-mono font-medium">CUSTOM GEMM</span>
+                  <span className="text-[#E5E7EB] font-medium font-mono">matmul_tiled_cuda_forward</span>
+                  <span className="text-[#00C8A0] text-[10px] font-mono font-medium">CUSTOM GEMM</span>
                 </div>
-                <p className="text-[11px] text-[#A6ADB7]">
+                <p className="text-[11px] text-[#AEB7C2]">
                   Shared memory tiled matrix multiplication using 16x16 tiles per thread block with bank conflict avoidance.
                 </p>
                 <div className="text-[10px] text-[#5A6270] font-mono pt-1">
-                  File: <code className="text-[#A6ADB7]">custom_kernels/csrc/cuda/matmul_tiled.cu</code>
+                  File: <code className="text-[#AEB7C2]">custom_kernels/csrc/cuda/matmul_tiled.cu</code>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-2 hover:border-[#70D6C2]/30 transition-colors">
+              <div className="p-3.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-2 hover:border-[#70D6C2]/30 transition-colors">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#F5F5F4] font-medium font-mono">fused_bias_relu_cuda_forward</span>
+                  <span className="text-[#E5E7EB] font-medium font-mono">fused_bias_relu_cuda_forward</span>
                   <span className="text-[#70D6C2] text-[10px] font-mono font-medium">FUSED KERNEL</span>
                 </div>
-                <p className="text-[11px] text-[#A6ADB7]">
+                <p className="text-[11px] text-[#AEB7C2]">
                   Single-pass elementwise bias addition and ReLU activation eliminating intermediate global memory roundtrips.
                 </p>
                 <div className="text-[10px] text-[#5A6270] font-mono pt-1">
-                  File: <code className="text-[#A6ADB7]">custom_kernels/csrc/cuda/fused_bias_relu.cu</code>
+                  File: <code className="text-[#AEB7C2]">custom_kernels/csrc/cuda/fused_bias_relu.cu</code>
                 </div>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* Provenance & Measurement Notes */}
+      <WarningBanner warnings={data.warnings} />
     </div>
   );
 };

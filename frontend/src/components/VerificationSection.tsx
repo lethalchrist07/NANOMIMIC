@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { VerificationResponse } from '../types/api';
 import { WarningBanner } from './WarningBanner';
+import { ShimmerLoader } from './ui/ShimmerLoader';
 
 interface VerificationSectionProps {
   data: VerificationResponse | null;
@@ -23,10 +24,10 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
   if (loading || !data) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#30353D] border-t-[#76B900] rounded-full animate-spin" />
-          <span className="text-sm font-sans text-[#A6ADB7]">Loading manifest verification...</span>
-        </div>
+        <ShimmerLoader
+          label="Verifying manifest integrity"
+          className="text-sm font-sans tracking-wide text-[#AEB7C2]"
+        />
       </div>
     );
   }
@@ -59,35 +60,26 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
 
   return (
     <div id="section-verification" className="space-y-6 animate-fadeIn font-sans">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] shadow-sm">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#121519] border border-[#30353D]">
-              <ShieldCheck className="w-5 h-5 text-[#76B900]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-[#F5F5F4] tracking-tight">
-                Verification &amp; Artifacts Audit
-              </h1>
-              <p className="text-xs sm:text-sm text-[#A6ADB7] mt-0.5">
-                SHA-256 Hash Integrity Checks • Read-Only Artifact Archive • No Synthetic Metrics
-              </p>
-            </div>
-          </div>
+      {/* Compact Integrity Status Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-card-cinematic rounded-xl px-4 py-3">
+        <div className="flex items-center gap-2.5 text-xs font-mono text-[#AEB7C2]">
+          <ShieldCheck className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+          <span className="text-[#E5E7EB] font-semibold">Manifest Integrity</span>
+          <span className="text-[#272F38]">&bull;</span>
+          <span className="hidden md:inline text-[#8B929C]">SHA-256 Read-Only Archive</span>
         </div>
 
         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-medium border self-start sm:self-auto ${
           mismatchCount > 0
             ? 'bg-[#FB7185]/10 text-[#FB7185] border-[#FB7185]/30'
             : isAllMatched || isSourceOnlyMatched
-              ? 'bg-[#4ADE80]/10 text-[#4ADE80] border-[#4ADE80]/30'
+              ? 'bg-[#00C8A0]/15 text-[#00C8A0] border-[#00C8A0]/35'
               : 'bg-[#FBBF24]/10 text-[#FBBF24] border-[#FBBF24]/30'
         }`}>
           {mismatchCount > 0 ? (
-            <AlertTriangle className="w-4 h-4 text-[#FB7185]" />
+            <AlertTriangle className="w-4 h-4 text-[#FB7185] shrink-0" aria-hidden="true" />
           ) : (
-            <ShieldCheck className={`w-4 h-4 ${isAllMatched || isSourceOnlyMatched ? 'text-[#4ADE80]' : 'text-[#FBBF24]'}`} />
+            <ShieldCheck className={`w-4 h-4 shrink-0 ${isAllMatched || isSourceOnlyMatched ? 'text-[#00C8A0]' : 'text-[#FBBF24]'}`} aria-hidden="true" />
           )}
           <span>
             {mismatchCount > 0
@@ -105,21 +97,21 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
 
       {/* Audit Stats KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-2 interactive-card">
-          <span className="text-[10px] text-[#A6ADB7] uppercase font-medium tracking-wider">
+        <div className="glass-card-cinematic rounded-xl p-5 space-y-2 interactive-card">
+          <span className="text-[10px] text-[#AEB7C2] uppercase font-medium tracking-wider">
             Phase 2 Manifest Integrity
           </span>
           <div className="flex items-baseline gap-2">
-            <span className={`text-3xl font-bold font-mono ${
+            <span className={`text-3xl font-bold font-mono tabular-nums ${
               mismatchCount > 0
                 ? 'text-[#FB7185]'
                 : isAllMatched || isSourceOnlyMatched
-                  ? 'text-[#4ADE80]'
+                  ? 'text-[#00C8A0]'
                   : 'text-[#FBBF24]'
             }`}>
               {distributedCount > 0 ? `${matchedCount} / ${distributedCount}` : '0 / 0'}
             </span>
-            <span className="text-xs text-[#A6ADB7] font-mono">
+            <span className="text-xs text-[#AEB7C2] font-mono">
               {mismatchCount > 0
                 ? 'Mismatch'
                 : isSourceOnlyMatched
@@ -129,7 +121,7 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
                     : 'Unavailable'}
             </span>
           </div>
-          <span className={`text-[11px] ${mismatchCount > 0 ? 'text-[#FB7185]' : 'text-[#6B7280]'}`}>
+          <span className={`text-[11px] ${mismatchCount > 0 ? 'text-[#FB7185]' : 'text-[#8B929C]'}`}>
             {mismatchCount > 0
               ? `${mismatchCount} Hash Drift / Missing Detected`
               : notDistributedCount > 0
@@ -140,55 +132,55 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
           </span>
         </div>
 
-        <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-2 interactive-card">
-          <span className="text-[10px] text-[#A6ADB7] uppercase font-medium tracking-wider">
+        <div className="glass-card-cinematic rounded-xl p-5 space-y-2 interactive-card">
+          <span className="text-[10px] text-[#AEB7C2] uppercase font-medium tracking-wider">
             Stage 2 PyTest Regression
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-[#70D6C2] font-mono">37 / 37</span>
-            <span className="text-xs text-[#A6ADB7] font-mono">Passing</span>
+            <span className="text-3xl font-bold text-[#00C8A0] font-mono tabular-nums">37 / 37</span>
+            <span className="text-xs text-[#AEB7C2] font-mono">Passing</span>
           </div>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#8B929C]">
             ResNet-18, Scheduler &amp; Orchestration
           </span>
         </div>
 
-        <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-2 interactive-card">
-          <span className="text-[10px] text-[#A6ADB7] uppercase font-medium tracking-wider">
+        <div className="glass-card-cinematic rounded-xl p-5 space-y-2 interactive-card">
+          <span className="text-[10px] text-[#AEB7C2] uppercase font-medium tracking-wider">
             CUDA Kernel Suite
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-[#F5F5F4] font-mono">104 / 104</span>
-            <span className="text-xs text-[#A6ADB7] font-mono">Passing</span>
+            <span className="text-3xl font-bold text-[#E5E7EB] font-mono tabular-nums">104 / 104</span>
+            <span className="text-xs text-[#AEB7C2] font-mono">Passing</span>
           </div>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#8B929C]">
             512 Matrix &amp; Vector Configurations
           </span>
         </div>
 
-        <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-2 interactive-card">
-          <span className="text-[10px] text-[#A6ADB7] uppercase font-medium tracking-wider">
+        <div className="glass-card-cinematic rounded-xl p-5 space-y-2 interactive-card">
+          <span className="text-[10px] text-[#AEB7C2] uppercase font-medium tracking-wider">
             Runtime Confinement
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-[#76B900] font-mono">CONFINED</span>
+            <span className="text-3xl font-bold text-[#00C8A0] font-mono">CONFINED</span>
           </div>
-          <span className="text-[11px] text-[#6B7280]">
+          <span className="text-[11px] text-[#8B929C]">
             Read-Only Telemetry Server
           </span>
         </div>
       </div>
 
       {/* Manifest Checksum Verification Table */}
-      <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-        <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+      <div className="glass-card-cinematic rounded-xl p-5 space-y-4 interactive-card">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
-            <FileCheck className="w-4 h-4 text-[#76B900]" />
-            <h2 className="text-sm font-semibold text-[#F5F5F4]">
+            <FileCheck className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[#E5E7EB]">
               Cryptographic File Hash Manifest Checks
             </h2>
           </div>
-          <span className="text-xs font-mono text-[#A6ADB7]">
+          <span className="text-xs font-mono text-[#AEB7C2]">
             SHA-256 Digest Verification
           </span>
         </div>
@@ -196,29 +188,29 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
         <div className="overflow-x-auto">
           <table className="w-full text-left font-mono text-xs">
             <thead>
-              <tr className="border-b border-[#30353D] text-[#A6ADB7] uppercase text-[10px] tracking-wider font-sans">
+              <tr className="border-b border-white/10 text-[#AEB7C2] uppercase text-[10px] tracking-wider font-sans">
                 <th className="pb-2.5 font-semibold">Protected File Path</th>
                 <th className="pb-2.5 font-semibold">Expected SHA-256 Digest</th>
                 <th className="pb-2.5 font-semibold">Status</th>
                 <th className="pb-2.5 font-semibold">Copy Hash</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30353D]">
+            <tbody className="divide-y divide-white/10">
               {checks.map((chk, idx) => (
-                <tr key={idx} className="hover:bg-[#20242A] transition-colors">
-                  <td className="py-2.5 text-[#F5F5F4] font-medium flex items-center gap-2">
-                    <FileCode className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
+                <tr key={idx} className="hover:bg-white/[0.03] transition-colors">
+                  <td className="py-2.5 text-[#E5E7EB] font-medium flex items-center gap-2">
+                    <FileCode className="w-3.5 h-3.5 text-[#8B929C] shrink-0" aria-hidden="true" />
                     <span className="truncate max-w-[320px]" title={chk.path}>{chk.path}</span>
                   </td>
-                  <td className="py-2.5 text-[#A6ADB7]">
+                  <td className="py-2.5 text-[#AEB7C2]">
                     <span className="truncate max-w-[220px] block" title={chk.expected_sha256}>
                       {chk.expected_sha256.substring(0, 24)}...
                     </span>
                   </td>
                   <td className="py-2.5">
                     {chk.status === 'matched' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-sans bg-[#4ADE80]/10 text-[#4ADE80] font-medium border border-[#4ADE80]/25">
-                        <CheckCircle2 className="w-3 h-3 text-[#4ADE80]" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-sans bg-[#00C8A0]/15 text-[#00C8A0] font-medium border border-[#00C8A0]/30">
+                        <CheckCircle2 className="w-3 h-3 text-[#00C8A0] shrink-0" aria-hidden="true" />
                         MATCHED
                       </span>
                     ) : chk.status === 'not_distributed' ? (
@@ -227,7 +219,7 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-sans bg-[#FB7185]/10 text-[#FB7185] font-medium border border-[#FB7185]/25">
-                        <AlertTriangle className="w-3 h-3 text-[#FB7185]" />
+                        <AlertTriangle className="w-3 h-3 text-[#FB7185] shrink-0" aria-hidden="true" />
                         MISMATCH
                       </span>
                     )}
@@ -236,12 +228,13 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
                     <button
                       onClick={() => handleCopy(chk.expected_sha256)}
                       title="Copy SHA-256 Hash"
-                      className="p-1 hover:text-[#76B900] transition-colors cursor-pointer text-[#6B7280]"
+                      aria-label={`Copy SHA-256 hash for ${chk.path}`}
+                      className="p-1 hover:text-[#00C8A0] transition-colors cursor-pointer text-[#8B929C]"
                     >
                       {copiedHash === chk.expected_sha256 ? (
-                        <Check className="w-3.5 h-3.5 text-[#76B900]" />
+                        <Check className="w-3.5 h-3.5 text-[#00C8A0] shrink-0" aria-hidden="true" />
                       ) : (
-                        <Copy className="w-3.5 h-3.5" />
+                        <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       )}
                     </button>
                   </td>
@@ -253,15 +246,15 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
       </div>
 
       {/* Artifact Download Center */}
-      <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-        <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+      <div className="glass-card-cinematic rounded-xl p-5 space-y-4 interactive-card">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
-            <Download className="w-4 h-4 text-[#70D6C2]" />
-            <h2 className="text-sm font-semibold text-[#F5F5F4]">
+            <Download className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[#E5E7EB]">
               Verified Benchmark &amp; Telemetry Artifact Archive
             </h2>
           </div>
-          <span className="text-xs font-mono text-[#A6ADB7]">
+          <span className="text-xs font-mono text-[#AEB7C2]">
             {artifacts.length} Downloadable Artifacts
           </span>
         </div>
@@ -270,25 +263,25 @@ export const VerificationSection: React.FC<VerificationSectionProps> = ({ data, 
           {artifacts.map((art) => (
             <div 
               key={art.id} 
-              className="p-3.5 rounded-lg bg-[#121519] border border-[#30353D] hover:border-[#76B900]/40 transition-colors flex flex-col justify-between space-y-3"
+              className="p-3.5 rounded-lg bg-[#0E1217] border border-white/10 hover:border-[#00C8A0]/45 transition-colors flex flex-col justify-between space-y-3"
             >
               <div>
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#F5F5F4] font-medium truncate max-w-[180px]" title={art.name}>
+                  <span className="text-[#E5E7EB] font-medium truncate max-w-[180px]" title={art.name}>
                     {art.name}
                   </span>
-                  <span className="text-[#70D6C2] font-medium">{formatBytes(art.size_bytes)}</span>
+                  <span className="text-[#00C8A0] font-medium">{formatBytes(art.size_bytes)}</span>
                 </div>
-                <p className="text-[11px] font-mono text-[#A6ADB7] mt-1 truncate" title={art.path}>
+                <p className="text-[11px] font-mono text-[#AEB7C2] mt-1 truncate" title={art.path}>
                   {art.path}
                 </p>
               </div>
 
               <a
                 href={art.download_url}
-                className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#171A1F] hover:bg-[#20242A] text-[#F5F5F4] text-xs font-sans font-medium border border-[#30353D] hover:border-[#76B900]/40 transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#171C22] hover:bg-[#1E252D] text-[#E5E7EB] text-xs font-sans font-medium border border-white/10 hover:border-[#00C8A0]/45 transition-colors cursor-pointer"
               >
-                <Download className="w-3 h-3 text-[#76B900]" />
+                <Download className="w-3.5 h-3.5 text-[#00C8A0] shrink-0" aria-hidden="true" />
                 <span>Download Artifact</span>
               </a>
             </div>
