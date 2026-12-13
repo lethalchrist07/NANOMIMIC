@@ -36,8 +36,8 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-[#76B900]/20 border-t-[#76B900] rounded-full animate-spin" />
-          <span className="text-sm font-medium text-[#A6ADB7]">Loading benchmark telemetry...</span>
+          <div className="w-10 h-10 border-4 border-[#00C8A0]/20 border-t-[#00C8A0] rounded-full animate-spin" />
+          <span className="text-sm font-medium text-[#AEB7C2]">Loading benchmark telemetry...</span>
         </div>
       </div>
     );
@@ -48,22 +48,22 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
   if (rows.length === 0) {
     return (
       <div id="section-benchmarks" className="space-y-6 animate-fadeIn">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-2xl p-6 border border-[#30353D]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-2xl p-6 border border-[#272F38]">
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-extrabold text-[#F5F5F4]">CUDA Benchmark Verification</h2>
+              <h2 className="text-2xl font-extrabold text-[#E5E7EB]">CUDA Benchmark Verification</h2>
               <StatusBadge status={data.status} />
             </div>
-            <p className="text-xs sm:text-sm text-[#A6ADB7] mt-1">
+            <p className="text-xs sm:text-sm text-[#AEB7C2] mt-1">
               NVIDIA RTX 3050 Laptop GPU (6 GB) vs Single-Threaded CPU Reference
             </p>
           </div>
         </div>
         <WarningBanner warnings={data.warnings} />
-        <div className="glass-panel rounded-2xl p-8 border border-[#30353D] text-center space-y-3">
+        <div className="glass-panel rounded-2xl p-8 border border-[#272F38] text-center space-y-3">
           <AlertCircle className="w-10 h-10 text-[#FBBF24] mx-auto" />
-          <h3 className="text-lg font-bold text-[#F5F5F4]">No Benchmark Data Available</h3>
-          <p className="text-xs text-[#A6ADB7] max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-[#E5E7EB]">No Benchmark Data Available</h3>
+          <p className="text-xs text-[#AEB7C2] max-w-md mx-auto">
             Benchmark results artifact was not found or could not be loaded.
           </p>
         </div>
@@ -96,13 +96,13 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
   return (
     <div id="section-benchmarks" className="space-y-6 animate-fadeIn">
       {/* Header with Title and Download Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-2xl p-6 border border-[#30353D]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel rounded-2xl p-6 border border-[#272F38]">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-extrabold text-[#F5F5F4]">CUDA Benchmark Verification</h2>
+            <h2 className="text-2xl font-extrabold text-[#E5E7EB]">CUDA Benchmark Verification</h2>
             <StatusBadge provenance={data.source?.provenance} />
           </div>
-          <p className="text-xs sm:text-sm text-[#A6ADB7] mt-1">
+          <p className="text-xs sm:text-sm text-[#AEB7C2] mt-1">
             NVIDIA RTX 3050 Laptop GPU (6 GB) vs Single-Threaded CPU Reference
           </p>
         </div>
@@ -111,15 +111,15 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
           <a
             href={api.getArtifactUrl('benchmark-csv')}
             download="benchmark_results.csv"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#121519] hover:bg-[#20242A] text-[#F5F5F4] text-xs font-semibold border border-[#30353D] hover:border-[#76B900]/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#121519] hover:bg-[#1E252D] text-[#E5E7EB] text-xs font-semibold border border-[#272F38] hover:border-[#00C8A0]/40 transition-all cursor-pointer shadow-sm"
           >
-            <Download className="w-3.5 h-3.5 text-[#76B900]" />
+            <Download className="w-3.5 h-3.5 text-[#00C8A0]" />
             <span>Download CSV</span>
           </a>
           <a
             href={api.getArtifactUrl('benchmark-json')}
             download="benchmark_results.json"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#121519] hover:bg-[#20242A] text-[#F5F5F4] text-xs font-semibold border border-[#30353D] hover:border-[#70D6C2]/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#121519] hover:bg-[#1E252D] text-[#E5E7EB] text-xs font-semibold border border-[#272F38] hover:border-[#70D6C2]/40 transition-all cursor-pointer shadow-sm"
           >
             <Download className="w-3.5 h-3.5 text-[#70D6C2]" />
             <span>Download JSON</span>
@@ -140,8 +140,8 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               selectedCategory === cat
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold shadow-[0_0_12px_rgba(118,185,0,0.1)]'
-                : 'bg-[#121519] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                ? 'bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/40 font-semibold shadow-[0_0_12px_rgba(0, 200, 160,0.1)]'
+                : 'bg-[#121519] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38]'
             }`}
           >
             {cat}
@@ -152,16 +152,16 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
       {/* Recharts Visualizations */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Execution Time Chart */}
-        <div className="interactive-card glass-panel rounded-2xl p-5 border border-[#30353D] space-y-4">
+        <div className="interactive-card glass-panel rounded-2xl p-5 border border-[#272F38] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[#76B900]" />
-              <h3 className="text-sm font-bold text-[#F5F5F4]">Execution Times: Single-Threaded CPU Ref vs GPU Kernel vs End-to-End</h3>
+              <Zap className="w-4 h-4 text-[#00C8A0]" />
+              <h3 className="text-sm font-bold text-[#E5E7EB]">Execution Times: Single-Threaded CPU Ref vs GPU Kernel vs End-to-End</h3>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setTimeScale(prev => (prev === 'log' ? 'linear' : 'log'))}
-                className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-[#121519] text-[#A6ADB7] border border-[#30353D] hover:border-[#76B900]/40 cursor-pointer"
+                className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-[#121519] text-[#AEB7C2] border border-[#272F38] hover:border-[#00C8A0]/40 cursor-pointer"
                 title="Toggle between logarithmic and linear scale"
               >
                 Scale: {timeScale.toUpperCase()}
@@ -173,7 +173,7 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
           <div className="h-64 sm:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={timeChartData} margin={{ top: 10, right: 10, left: -15, bottom: 25 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#30353D" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#272F38" />
                 <XAxis 
                   dataKey="name" 
                   stroke="#7E8691" 
@@ -190,17 +190,17 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0D0F12',
-                    borderColor: '#30353D',
+                    backgroundColor: '#0E1217',
+                    borderColor: '#272F38',
                     borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#F5F5F4',
+                    color: '#E5E7EB',
                     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7)',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
                 <Bar dataKey="cpu_ms" name="CPU Ref (Single-Threaded) (ms)" fill="#7E8691" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="kernel_ms" name="GPU Kernel (ms)" fill="#76B900" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="kernel_ms" name="GPU Kernel (ms)" fill="#00C8A0" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="e2e_ms" name="GPU End-to-End (ms)" fill="#70D6C2" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -208,11 +208,11 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
         </div>
 
         {/* Speedup Factor Chart */}
-        <div className="interactive-card glass-panel rounded-2xl p-5 border border-[#30353D] space-y-4">
+        <div className="interactive-card glass-panel rounded-2xl p-5 border border-[#272F38] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#70D6C2]" />
-              <h3 className="text-sm font-bold text-[#F5F5F4]">Speedup Multiplier vs Single-Threaded CPU Reference</h3>
+              <h3 className="text-sm font-bold text-[#E5E7EB]">Speedup Multiplier vs Single-Threaded CPU Reference</h3>
             </div>
             <span className="text-[11px] font-mono text-[#7E8691]">Multiplier (x)</span>
           </div>
@@ -220,7 +220,7 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
           <div className="h-64 sm:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={speedupChartData} margin={{ top: 10, right: 10, left: -15, bottom: 25 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#30353D" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#272F38" />
                 <XAxis 
                   dataKey="name" 
                   stroke="#7E8691" 
@@ -234,20 +234,20 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
                   y={1.0} 
                   stroke="#7E8691" 
                   strokeDasharray="3 3" 
-                  label={{ value: '1.0x CPU Parity', fill: '#A6ADB7', fontSize: 10, position: 'right' }} 
+                  label={{ value: '1.0x CPU Parity', fill: '#AEB7C2', fontSize: 10, position: 'right' }} 
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0D0F12',
-                    borderColor: '#30353D',
+                    backgroundColor: '#0E1217',
+                    borderColor: '#272F38',
                     borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#F5F5F4',
+                    color: '#E5E7EB',
                     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7)',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                <Bar dataKey="kernel_speedup" name="Kernel Speedup vs 1T CPU (x)" fill="#76B900" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="kernel_speedup" name="Kernel Speedup vs 1T CPU (x)" fill="#00C8A0" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="e2e_speedup" name="End-to-End Speedup vs 1T CPU (x)" fill="#70D6C2" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -256,17 +256,17 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
       </div>
 
       {/* Comprehensive Benchmark Table */}
-      <div className="interactive-card glass-panel rounded-2xl border border-[#30353D] overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#30353D] flex justify-between items-center">
-          <h3 className="text-base font-bold text-[#F5F5F4] tracking-tight">Verified Benchmark Measurements</h3>
-          <span className="text-xs font-mono text-[#76B900] font-semibold">
+      <div className="interactive-card glass-panel rounded-2xl border border-[#272F38] overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-[#272F38] flex justify-between items-center">
+          <h3 className="text-base font-bold text-[#E5E7EB] tracking-tight">Verified Benchmark Measurements</h3>
+          <span className="text-xs font-mono text-[#00C8A0] font-semibold">
             {filteredRows.length} Configurations Tested
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs min-w-[760px]">
-            <thead className="bg-[#121519] text-[#A6ADB7] uppercase font-semibold text-[10px] tracking-wider border-b border-[#30353D]">
+            <thead className="bg-[#121519] text-[#AEB7C2] uppercase font-semibold text-[10px] tracking-wider border-b border-[#272F38]">
               <tr>
                 <th className="py-3 px-4">Workload</th>
                 <th className="py-3 px-3">Variant</th>
@@ -280,56 +280,56 @@ export const BenchmarksSection: React.FC<BenchmarksSectionProps> = ({ data, load
                 <th className="py-3 px-4 text-center">Parity</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30353D]/60 font-mono tabular-nums">
+            <tbody className="divide-y divide-[#272F38]/60 font-mono tabular-nums">
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-8 text-center text-[#A6ADB7] font-sans text-xs">
+                  <td colSpan={10} className="py-8 text-center text-[#AEB7C2] font-sans text-xs">
                     No benchmark records found for category "{selectedCategory}".
                   </td>
                 </tr>
               ) : (
                 filteredRows.map((row: BenchmarkRecord) => (
-                <tr key={row.id} className="hover:bg-[#20242A]/60 transition-colors">
-                  <td className="py-3 px-4 font-sans font-medium text-[#F5F5F4]">
+                <tr key={row.id} className="hover:bg-[#1E252D]/60 transition-colors">
+                  <td className="py-3 px-4 font-sans font-medium text-[#E5E7EB]">
                     {row.category}
                   </td>
-                  <td className="py-3 px-3 text-[#A6ADB7]">
+                  <td className="py-3 px-3 text-[#AEB7C2]">
                     {row.variant.toLowerCase().includes('tiled') ? (
-                      <span className="px-2 py-0.5 rounded-md bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/30 font-sans font-semibold text-[11px] whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/30 font-sans font-semibold text-[11px] whitespace-nowrap">
                         16x16 Tiled SRAM
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-md bg-[#121519] text-[#A6ADB7] border border-[#30353D] font-sans font-medium text-[11px] whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md bg-[#121519] text-[#AEB7C2] border border-[#272F38] font-sans font-medium text-[11px] whitespace-nowrap">
                         {row.variant}
                       </span>
                     )}
                   </td>
-                  <td className="py-3 px-3 text-[#A6ADB7]">
+                  <td className="py-3 px-3 text-[#AEB7C2]">
                     {row.workload_size}
                   </td>
                   <td className="py-3 px-3 text-right text-[#FB7185] font-semibold">
                     {row.cpu_time_ms.toFixed(3)}
                   </td>
-                  <td className="py-3 px-3 text-right text-[#76B900] font-semibold">
+                  <td className="py-3 px-3 text-right text-[#00C8A0] font-semibold">
                     {row.gpu_kernel_ms.toFixed(3)}
                   </td>
                   <td className="py-3 px-3 text-right text-[#70D6C2] font-semibold">
                     {row.gpu_end_to_end_ms.toFixed(3)}
                   </td>
-                  <td className="py-3 px-3 text-right font-bold text-[#76B900]">
+                  <td className="py-3 px-3 text-right font-bold text-[#00C8A0]">
                     {row.kernel_speedup.toFixed(2)}x
                   </td>
                   <td className="py-3 px-3 text-right text-[#70D6C2] font-semibold">
                     {row.end_to_end_speedup.toFixed(2)}x
                   </td>
-                  <td className="py-3 px-3 text-right text-[#F5F5F4]">
+                  <td className="py-3 px-3 text-right text-[#E5E7EB]">
                     {row.category === 'Vector Addition' 
                       ? `${row.memory_bandwidth_gb_s.toFixed(1)} GB/s`
                       : `${row.gflops.toFixed(1)} GFLOPS`}
                   </td>
                   <td className="py-3 px-4 text-center">
                     {row.verified ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#4ADE80] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#00C8A0] font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Pass
                       </span>

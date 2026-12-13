@@ -9,7 +9,7 @@ interface UseScrollRevealOptions {
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
   options: UseScrollRevealOptions = {}
 ) {
-  const { threshold = 0.15, rootMargin = '0px', triggerOnce = true } = options;
+  const { threshold = 0.06, rootMargin = '0px', triggerOnce = true } = options;
   const ref = useRef<T | null>(null);
   const [isVisible, setIsVisible] = useState<boolean>(() => {
     // If user prefers reduced motion or SSR, default to visible immediately

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { BackendType, TrainingJobCreateRequest, AdaptiveRecommendationResponse } from '../../types/training';
 import { trainingApi } from '../../services/trainingApi';
-import { Play, Sliders, Shield, RefreshCw, Zap, Settings2, AlertTriangle, Cpu, Layers, Sparkles } from 'lucide-react';
+import { Play, Sliders, Shield, RefreshCw, Zap, Settings2, AlertTriangle, Cpu, Layers, Sparkles, Lock } from 'lucide-react';
+import { ShimmerLoader } from '../ui/ShimmerLoader';
+import { MetalButton } from '../cinematic/MetalButton';
 
 interface TrainingConfigFormProps {
   modelId: string;
@@ -9,6 +11,8 @@ interface TrainingConfigFormProps {
   onSubmit: (request: TrainingJobCreateRequest) => Promise<void>;
   isSubmitting: boolean;
   disabled?: boolean;
+  isPublicDemo?: boolean;
+  isHealthLoading?: boolean;
 }
 
 export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
@@ -17,6 +21,8 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
   onSubmit,
   isSubmitting,
   disabled = false,
+  isPublicDemo = false,
+  isHealthLoading = false,
 }) => {
   const isTransformer =
     modelId.toLowerCase().includes('transformer') ||
@@ -59,7 +65,11 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
   const [isLoadingRec, setIsLoadingRec] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!adaptiveMode) return;
+    if (!adaptiveMode || isPublicDemo || isHealthLoading) {
+      setAdaptiveRec(null);
+      setIsLoadingRec(false);
+      return;
+    }
     let isCancelled = false;
     setIsLoadingRec(true);
 
@@ -87,7 +97,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
     return () => {
       isCancelled = true;
     };
-  }, [adaptiveMode, autoBatchSize, modelId, backend, batchSize, microbatch, seqLen, precision, transformerPrecision, transformerGradAccum, gradAccumSteps]);
+  }, [adaptiveMode, isPublicDemo, isHealthLoading, autoBatchSize, modelId, backend, batchSize, microbatch, seqLen, precision, transformerPrecision, transformerGradAccum, gradAccumSteps]);
 
   const effectiveTokens = seqLen * microbatch * transformerGradAccum;
   const totalBudgetTokens = maxSteps * effectiveTokens;
@@ -138,7 +148,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (disabled || isSubmitting || isBackendIncompatible) return;
+    if (disabled || isPublicDemo || isSubmitting || isBackendIncompatible) return;
 
     if (isTransformer) {
       const request: TrainingJobCreateRequest = {
@@ -191,12 +201,12 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#171A1F] p-5 sm:p-6 rounded-2xl border border-[#30353D] space-y-5"
+      className="bg-[#171C22] p-5 sm:p-6 rounded-2xl border border-[#272F38] space-y-5"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#30353D]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#272F38]">
         <div className="flex items-center gap-2">
-          <Sliders className="w-5 h-5 text-[#76B900]" />
-          <h3 className="text-base font-bold text-[#F5F5F4] tracking-tight font-sans">
+          <Sliders className="w-5 h-5 text-[#00C8A0]" />
+          <h3 className="text-base font-bold text-[#E5E7EB] tracking-tight font-sans">
             3. Configure Training Hyperparameters
           </h3>
         </div>
@@ -204,19 +214,19 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-1.5 text-xs font-sans text-[#A6ADB7] hover:text-[#F5F5F4] px-2.5 py-1 rounded-lg bg-[#121519] border border-[#30353D] hover:border-[#76B900]/40 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-sans text-[#AEB7C2] hover:text-[#E5E7EB] px-2.5 py-1 rounded-lg bg-[#121519] border border-[#272F38] hover:border-[#00C8A0]/40 transition-colors"
           >
-            <Settings2 className="w-3.5 h-3.5 text-[#76B900]" />
+            <Settings2 className="w-3.5 h-3.5 text-[#00C8A0]" />
             <span>{showAdvanced ? 'Hide Advanced Controls' : 'Advanced Controls'}</span>
           </button>
           {!isTransformer && (
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-[#A6ADB7] hover:text-[#F5F5F4] px-2.5 py-1 rounded-lg bg-[#121519] border border-[#30353D] hover:border-[#76B900]/40">
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-[#AEB7C2] hover:text-[#E5E7EB] px-2.5 py-1 rounded-lg bg-[#121519] border border-[#272F38] hover:border-[#00C8A0]/40">
               <input
                 type="checkbox"
                 checked={isFastPilot}
                 onChange={(e) => handleFastPilotToggle(e.target.checked)}
                 disabled={disabled || isSubmitting}
-                className="rounded bg-[#08090B] border-[#30353D] text-[#76B900] focus:ring-[#76B900]"
+                className="rounded bg-[#080A0D] border-[#272F38] text-[#00C8A0] focus:ring-[#00C8A0]"
               />
               <Zap className="w-3.5 h-3.5 text-[#FBBF24]" />
               <span>Fast Pilot Subset (256 samples)</span>
@@ -232,7 +242,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
           <div className="space-y-1">
             <span className="font-bold">Backend Incompatibility Guard:</span>
             <p className="text-[11px] leading-relaxed">
-              Transformer models require PyTorch native FlashAttention/SDPA execution via <strong className="font-mono text-[#F5F5F4]">GPU_NATIVE</strong> or <strong className="font-mono text-[#F5F5F4]">CPU_NATIVE</strong>. Custom C++ CUDA autograd (<strong className="font-mono">GPU_CUSTOM</strong>) is currently implemented for MLP architectures only.
+              Transformer models require PyTorch native FlashAttention/SDPA execution via <strong className="font-mono text-[#E5E7EB]">GPU_NATIVE</strong> or <strong className="font-mono text-[#E5E7EB]">CPU_NATIVE</strong>. Custom C++ CUDA autograd (<strong className="font-mono">GPU_CUSTOM</strong>) is currently implemented for MLP architectures only.
             </p>
           </div>
         </div>
@@ -252,41 +262,48 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
       )}
 
       {/* ADAPTIVE TRAINING OPTIMIZATION PANEL */}
-      <div className="p-4 rounded-xl bg-[#121519] border border-[#30353D] space-y-3">
+      <div className="p-4 rounded-xl bg-[#121519] border border-[#272F38] space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#70D6C2]" />
-            <span className="text-xs font-bold font-sans text-[#F5F5F4]">
+            <span className="text-xs font-bold font-sans text-[#E5E7EB]">
               Adaptive Training Engine (RTX 3050 6GB VRAM Safe Mode)
             </span>
             <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${
-              adaptiveMode ? 'bg-[#70D6C2]/15 text-[#70D6C2] border border-[#70D6C2]/30' : 'bg-[#30353D] text-[#A6ADB7]'
+              isPublicDemo
+                ? 'bg-[#FBBF24]/15 text-[#FBBF24] border border-[#FBBF24]/30'
+                : adaptiveMode
+                ? 'bg-[#70D6C2]/15 text-[#70D6C2] border border-[#70D6C2]/30'
+                : 'bg-[#272F38] text-[#AEB7C2]'
             }`}>
-              {adaptiveMode ? 'ENABLED' : 'MANUAL OVERRIDE'}
+              {isPublicDemo ? 'OWNER ACCESS REQUIRED' : adaptiveMode ? 'ENABLED' : 'MANUAL OVERRIDE'}
             </span>
-            {adaptiveMode && isLoadingRec && (
-              <RefreshCw className="w-3 h-3 text-[#70D6C2] animate-spin" />
+            {adaptiveMode && isLoadingRec && !isPublicDemo && (
+              <ShimmerLoader
+                label="Optimizing configuration"
+                className="text-[10px] font-mono tracking-wide text-[#70D6C2]"
+              />
             )}
           </div>
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-[#A6ADB7] hover:text-[#F5F5F4]">
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-[#AEB7C2] hover:text-[#E5E7EB]">
               <input
                 type="checkbox"
                 checked={adaptiveMode}
                 onChange={(e) => setAdaptiveMode(e.target.checked)}
-                disabled={disabled || isSubmitting}
-                className="rounded bg-[#08090B] border-[#30353D] text-[#70D6C2] focus:ring-[#70D6C2]"
+                disabled={disabled || isPublicDemo || isSubmitting}
+                className="rounded bg-[#080A0D] border-[#272F38] text-[#70D6C2] focus:ring-[#70D6C2]"
               />
               <span>Enable Adaptive Optimization</span>
             </label>
             {adaptiveMode && (
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-[#A6ADB7] hover:text-[#F5F5F4]">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-[#AEB7C2] hover:text-[#E5E7EB]">
                 <input
                   type="checkbox"
                   checked={autoBatchSize}
                   onChange={(e) => setAutoBatchSize(e.target.checked)}
-                  disabled={disabled || isSubmitting}
-                  className="rounded bg-[#08090B] border-[#30353D] text-[#70D6C2] focus:ring-[#70D6C2]"
+                  disabled={disabled || isPublicDemo || isSubmitting}
+                  className="rounded bg-[#080A0D] border-[#272F38] text-[#70D6C2] focus:ring-[#70D6C2]"
                 />
                 <span>Auto Batch-Size</span>
               </label>
@@ -294,11 +311,17 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
           </div>
         </div>
 
+        {isPublicDemo && (
+          <div className="pt-2 border-t border-[#272F38]/50 text-[11px] text-[#AEB7C2] font-sans">
+            Adaptive training recommendations are disabled in public-demo mode and require Owner Mode access.
+          </div>
+        )}
+
         {adaptiveMode && adaptiveRec && (
-          <div className="pt-2 border-t border-[#30353D]/50 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div className="p-2 rounded-lg bg-[#171A1F] border border-[#30353D]/70">
-              <span className="text-[10px] text-[#A6ADB7] block">Selected Batch Size</span>
-              <span className="font-mono font-bold text-[#F5F5F4]">
+          <div className="pt-2 border-t border-[#272F38]/50 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="p-2 rounded-lg bg-[#171C22] border border-[#272F38]/70">
+              <span className="text-[10px] text-[#AEB7C2] block">Selected Batch Size</span>
+              <span className="font-mono font-bold text-[#E5E7EB]">
                 {adaptiveRec.applied_batch_size}
                 {adaptiveRec.gradient_accumulation_steps > 1 && (
                   <span className="text-[#70D6C2] font-normal text-[10px] ml-1">
@@ -307,24 +330,24 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 )}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-[#171A1F] border border-[#30353D]/70">
-              <span className="text-[10px] text-[#A6ADB7] block">Selected Precision</span>
+            <div className="p-2 rounded-lg bg-[#171C22] border border-[#272F38]/70">
+              <span className="text-[10px] text-[#AEB7C2] block">Selected Precision</span>
               <span className="font-mono font-bold text-[#70D6C2]">
                 {adaptiveRec.applied_precision.toUpperCase()}
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-[#171A1F] border border-[#30353D]/70">
-              <span className="text-[10px] text-[#A6ADB7] block">Estimated Peak VRAM</span>
-              <span className="font-mono font-bold text-[#F5F5F4]">
+            <div className="p-2 rounded-lg bg-[#171C22] border border-[#272F38]/70">
+              <span className="text-[10px] text-[#AEB7C2] block">Estimated Peak VRAM</span>
+              <span className="font-mono font-bold text-[#E5E7EB]">
                 {adaptiveRec.estimated_peak_vram_mb.toFixed(0)} MB
-                <span className="text-[10px] text-[#A6ADB7] ml-1">
+                <span className="text-[10px] text-[#AEB7C2] ml-1">
                   ({(adaptiveRec.vram_safety_ratio * 100).toFixed(0)}% budget)
                 </span>
               </span>
             </div>
-            <div className="p-2 rounded-lg bg-[#171A1F] border border-[#30353D]/70">
-              <span className="text-[10px] text-[#A6ADB7] block">Safety Headroom</span>
-              <span className={`font-mono font-bold ${adaptiveRec.is_safe ? 'text-[#4ADE80]' : 'text-[#FB7185]'}`}>
+            <div className="p-2 rounded-lg bg-[#171C22] border border-[#272F38]/70">
+              <span className="text-[10px] text-[#AEB7C2] block">Safety Headroom</span>
+              <span className={`font-mono font-bold ${adaptiveRec.is_safe ? 'text-[#00C8A0]' : 'text-[#FB7185]'}`}>
                 {adaptiveRec.safety_margin_mb.toFixed(0)} MB
               </span>
             </div>
@@ -341,19 +364,20 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
       {isTransformer ? (
         <div className="space-y-4">
           {/* Quick Presets Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#121519] border border-[#30353D]">
-            <div className="flex items-center gap-2 text-xs font-sans text-[#A6ADB7]">
-              <Layers className="w-4 h-4 text-[#76B900]" />
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#121519] border border-[#272F38]">
+            <div className="flex items-center gap-2 text-xs font-sans text-[#AEB7C2]">
+              <Layers className="w-4 h-4 text-[#00C8A0]" />
               <span>Quick Presets:</span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleTransformerPreset('pilot')}
-                className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors ${
+                disabled={disabled || isPublicDemo || isSubmitting}
+                className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                   maxSteps === 15 && seqLen === 128
-                    ? 'bg-[#76B900] text-[#08090B] font-bold'
-                    : 'bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                    ? 'bg-[#00C8A0] text-[#080A0D] font-bold'
+                    : 'bg-[#171C22] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38]'
                 }`}
               >
                 Fast Pilot (15 steps, 128 ctx)
@@ -361,10 +385,11 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleTransformerPreset('balanced')}
-                className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors ${
+                disabled={disabled || isPublicDemo || isSubmitting}
+                className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                   maxSteps === 30 && seqLen === 256
-                    ? 'bg-[#76B900] text-[#08090B] font-bold'
-                    : 'bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                    ? 'bg-[#00C8A0] text-[#080A0D] font-bold'
+                    : 'bg-[#171C22] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38]'
                 }`}
               >
                 Balanced (30 steps, 256 ctx)
@@ -372,10 +397,11 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleTransformerPreset('extended')}
-                className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors ${
+                disabled={disabled || isPublicDemo || isSubmitting}
+                className={`px-3 py-1 rounded-lg text-xs font-mono transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                   maxSteps === 50 && seqLen === 256
-                    ? 'bg-[#76B900] text-[#08090B] font-bold'
-                    : 'bg-[#171A1F] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                    ? 'bg-[#00C8A0] text-[#080A0D] font-bold'
+                    : 'bg-[#171C22] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38]'
                 }`}
               >
                 Extended (50 steps, 256 ctx)
@@ -387,10 +413,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
             {/* Optimizer Steps */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                   Optimizer Steps
                 </label>
-                <span className="text-xs font-mono text-[#76B900] font-semibold">
+                <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                   {maxSteps} steps
                 </span>
               </div>
@@ -401,17 +427,17 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 value={maxSteps}
                 onChange={(e) => setMaxSteps(Math.max(1, Math.min(500, parseInt(e.target.value) || 1)))}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none"
               />
             </div>
 
             {/* Sequence Length */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                   Sequence Length (Tokens)
                 </label>
-                <span className="text-xs font-mono text-[#76B900] font-semibold">
+                <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                   {seqLen}
                 </span>
               </div>
@@ -419,7 +445,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 value={seqLen}
                 onChange={(e) => setSeqLen(parseInt(e.target.value))}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none cursor-pointer"
               >
                 <option value={64}>64 (Ultra-Fast)</option>
                 <option value={128}>128 (Standard Pilot)</option>
@@ -432,10 +458,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
             {/* Microbatch Size */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                   Microbatch Size
                 </label>
-                <span className="text-xs font-mono text-[#76B900] font-semibold">
+                <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                   {microbatch}
                 </span>
               </div>
@@ -443,7 +469,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 value={microbatch}
                 onChange={(e) => setMicrobatch(parseInt(e.target.value))}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none cursor-pointer"
               >
                 <option value={1}>1 (Safe Low VRAM)</option>
                 <option value={2}>2 (Recommended RTX 3050)</option>
@@ -455,10 +481,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
             {/* Gradient Accumulation */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                   Grad Accumulation
                 </label>
-                <span className="text-xs font-mono text-[#76B900] font-semibold">
+                <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                   {transformerGradAccum}x
                 </span>
               </div>
@@ -466,7 +492,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 value={transformerGradAccum}
                 onChange={(e) => setTransformerGradAccum(parseInt(e.target.value))}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none cursor-pointer"
               >
                 <option value={1}>1x (Microbatch = Step)</option>
                 <option value={2}>2x (Balanced Accumulation)</option>
@@ -478,15 +504,15 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
           </div>
 
           {/* Effective Batch Accounting Display */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#08090B] border border-[#30353D] text-xs font-mono">
-            <div className="flex items-center gap-2 text-[#A6ADB7]">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#080A0D] border border-[#272F38] text-xs font-mono">
+            <div className="flex items-center gap-2 text-[#AEB7C2]">
               <Cpu className="w-4 h-4 text-[#70D6C2]" />
               <span>Effective Batch Tokens:</span>
               <strong className="text-[#70D6C2]">{effectiveTokens.toLocaleString()} tokens/step</strong>
             </div>
-            <div className="flex items-center gap-2 text-[#A6ADB7]">
+            <div className="flex items-center gap-2 text-[#AEB7C2]">
               <span>Total Token Budget:</span>
-              <strong className="text-[#76B900]">{totalBudgetTokens.toLocaleString()} tokens</strong>
+              <strong className="text-[#00C8A0]">{totalBudgetTokens.toLocaleString()} tokens</strong>
             </div>
           </div>
 
@@ -494,10 +520,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
             {/* Learning Rate */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                   Learning Rate (AdamW)
                 </label>
-                <span className="text-xs font-mono text-[#76B900] font-semibold">
+                <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                   {transformerLr}
                 </span>
               </div>
@@ -509,20 +535,20 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 value={transformerLr}
                 onChange={(e) => setTransformerLr(parseFloat(e.target.value) || 0.0003)}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none"
               />
             </div>
 
             {/* Tokenizer */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Tokenizer Type
               </label>
               <select
                 value={tokenizerType}
                 onChange={(e) => setTokenizerType(e.target.value as any)}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none cursor-pointer"
               >
                 <option value="bpe">BPE Tokenizer (1,024 Vocab — Recommended)</option>
                 <option value="byte">Byte Tokenizer (256 ASCII Bytes)</option>
@@ -532,7 +558,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
             {/* Dataset Corpus */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Dataset Corpus
               </label>
               <select
@@ -546,7 +572,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                   );
                 }}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none cursor-pointer"
               >
                 <option value="data/text/tiny_shakespeare.txt">Tiny Shakespeare (1.1MB)</option>
                 <option value="data/text/corpus">Technical Corpus</option>
@@ -555,14 +581,14 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
             {/* Precision Policy */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Precision Policy
               </label>
               <select
                 value={transformerPrecision}
                 onChange={(e) => setTransformerPrecision(e.target.value as any)}
                 disabled={disabled || isSubmitting || backend === 'CPU_NATIVE'}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
               >
                 <option value="amp">CUDA AMP (Mixed Precision FP16)</option>
                 <option value="float32">FP32 (Single Precision)</option>
@@ -576,10 +602,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
           {/* Epochs */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Epochs (1 - 50)
               </label>
-              <span className="text-xs font-mono text-[#76B900] font-semibold">
+              <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                 {epochs}
               </span>
             </div>
@@ -590,17 +616,17 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={epochs}
               onChange={(e) => setEpochs(Math.max(1, Math.min(50, parseInt(e.target.value) || 1)))}
               disabled={disabled || isSubmitting}
-              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none"
             />
           </div>
 
           {/* Batch Size */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Batch Size (16 - 512)
               </label>
-              <span className="text-xs font-mono text-[#76B900] font-semibold">
+              <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                 {batchSize}
               </span>
             </div>
@@ -608,7 +634,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={batchSize}
               onChange={(e) => setBatchSize(parseInt(e.target.value))}
               disabled={disabled || isSubmitting}
-              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none cursor-pointer"
             >
               <option value={16}>16 (Low Memory)</option>
               <option value={32}>32</option>
@@ -622,10 +648,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
           {/* Learning Rate */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Learning Rate (SGD)
               </label>
-              <span className="text-xs font-mono text-[#76B900] font-semibold">
+              <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                 {learningRate}
               </span>
             </div>
@@ -637,17 +663,17 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={learningRate}
               onChange={(e) => setLearningRate(parseFloat(e.target.value) || 0.01)}
               disabled={disabled || isSubmitting}
-              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none"
             />
           </div>
 
           {/* Seed */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Random Seed (Fairness)
               </label>
-              <span className="text-xs font-mono text-[#76B900] font-semibold">
+              <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                 {seed}
               </span>
             </div>
@@ -658,7 +684,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={seed}
               onChange={(e) => setSeed(parseInt(e.target.value) || 0)}
               disabled={disabled || isSubmitting}
-              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-sm font-mono focus:border-[#76B900] focus:outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-sm font-mono focus:border-[#00C8A0] focus:outline-none"
             />
           </div>
         </div>
@@ -666,10 +692,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
       {/* Advanced Hyperparameter Section */}
       {showAdvanced && (
-        <div className="pt-4 border-t border-[#30353D] space-y-4 animate-fadeIn">
+        <div className="pt-4 border-t border-[#272F38] space-y-4 animate-fadeIn">
           <div className="flex items-center gap-2">
-            <Settings2 className="w-4 h-4 text-[#76B900]" />
-            <h4 className="text-xs font-bold text-[#A6ADB7] uppercase tracking-wider font-sans">
+            <Settings2 className="w-4 h-4 text-[#00C8A0]" />
+            <h4 className="text-xs font-bold text-[#AEB7C2] uppercase tracking-wider font-sans">
               Advanced Training &amp; Checkpoint Options
             </h4>
           </div>
@@ -679,7 +705,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               <>
                 {/* Warmup Steps */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     Warmup Steps
                   </label>
                   <input
@@ -689,13 +715,13 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                     value={warmupSteps}
                     onChange={(e) => setWarmupSteps(parseInt(e.target.value) || 0)}
                     disabled={disabled || isSubmitting}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
 
                 {/* Weight Decay */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     Weight Decay
                   </label>
                   <input
@@ -706,13 +732,13 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                     value={weightDecay}
                     onChange={(e) => setWeightDecay(parseFloat(e.target.value) || 0.1)}
                     disabled={disabled || isSubmitting}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
 
                 {/* Gradient Clipping */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     Gradient Clip Norm
                   </label>
                   <input
@@ -723,13 +749,13 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                     value={gradClip}
                     onChange={(e) => setGradClip(parseFloat(e.target.value) || 1.0)}
                     disabled={disabled || isSubmitting}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
 
                 {/* Random Seed for Transformer */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     Random Seed
                   </label>
                   <input
@@ -739,13 +765,13 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                     value={seed}
                     onChange={(e) => setSeed(parseInt(e.target.value) || 0)}
                     disabled={disabled || isSubmitting}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
 
                 {/* BPE Vocab Size */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     BPE Vocab Size
                   </label>
                   <input
@@ -755,7 +781,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                     value={vocabSize}
                     onChange={(e) => setVocabSize(parseInt(e.target.value) || 1024)}
                     disabled={disabled || isSubmitting || tokenizerType !== 'bpe'}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
               </>
@@ -763,14 +789,14 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               <>
                 {/* Precision (FP32 vs AMP) */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     Precision Policy
                   </label>
                   <select
                     value={precision}
                     onChange={(e) => setPrecision(e.target.value as any)}
                     disabled={disabled || isSubmitting || backend === 'CPU_NATIVE'}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   >
                     <option value="float32">FP32 (Single Precision)</option>
                     <option value="amp">CUDA AMP (Mixed Precision FP16)</option>
@@ -779,14 +805,14 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
                 {/* LR Scheduler */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                     LR Decay Schedule
                   </label>
                   <select
                     value={lrScheduler}
                     onChange={(e) => setLrScheduler(e.target.value as any)}
                     disabled={disabled || isSubmitting}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   >
                     <option value="none">Constant (No Schedule)</option>
                     <option value="cosine">Cosine Annealing</option>
@@ -797,10 +823,10 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 {/* Gradient Accumulation Steps */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                    <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                       Gradient Accumulation
                     </label>
-                    <span className="text-xs font-mono text-[#76B900] font-semibold">
+                    <span className="text-xs font-mono text-[#00C8A0] font-semibold">
                       {gradAccumSteps}x
                     </span>
                   </div>
@@ -811,7 +837,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                     value={gradAccumSteps}
                     onChange={(e) => setGradAccumSteps(Math.max(1, Math.min(16, parseInt(e.target.value) || 1)))}
                     disabled={disabled || isSubmitting}
-                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
               </>
@@ -819,7 +845,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
             {/* Resume Checkpoint */}
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+              <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                 Resume from Checkpoint Path
               </label>
               <input
@@ -828,7 +854,7 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
                 value={resumeCheckpoint}
                 onChange={(e) => setResumeCheckpoint(e.target.value)}
                 disabled={disabled || isSubmitting}
-                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none placeholder:text-[#6B7280]"
+                className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none placeholder:text-[#6B7280]"
               />
             </div>
           </div>
@@ -837,9 +863,9 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
 
       {/* Dataset Subsample Bounds (Vision Only) */}
       {!isTransformer && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#30353D]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#272F38]">
           <div className="space-y-1">
-            <label className="text-xs text-[#A6ADB7] font-sans">
+            <label className="text-xs text-[#AEB7C2] font-sans">
               Train Samples ({maxTrainSamples.toLocaleString()} max)
             </label>
             <input
@@ -849,11 +875,11 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={maxTrainSamples}
               onChange={(e) => setMaxTrainSamples(parseInt(e.target.value) || 256)}
               disabled={disabled || isSubmitting || isFastPilot}
-              className="w-full px-3 py-1.5 rounded-lg bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono"
+              className="w-full px-3 py-1.5 rounded-lg bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs text-[#A6ADB7] font-sans">
+            <label className="text-xs text-[#AEB7C2] font-sans">
               Validation Samples ({maxValSamples.toLocaleString()} max)
             </label>
             <input
@@ -863,11 +889,11 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={maxValSamples}
               onChange={(e) => setMaxValSamples(parseInt(e.target.value) || 64)}
               disabled={disabled || isSubmitting || isFastPilot}
-              className="w-full px-3 py-1.5 rounded-lg bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono"
+              className="w-full px-3 py-1.5 rounded-lg bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs text-[#A6ADB7] font-sans">
+            <label className="text-xs text-[#AEB7C2] font-sans">
               Test Samples ({maxTestSamples.toLocaleString()} max)
             </label>
             <input
@@ -877,45 +903,59 @@ export const TrainingConfigForm: React.FC<TrainingConfigFormProps> = ({
               value={maxTestSamples}
               onChange={(e) => setMaxTestSamples(parseInt(e.target.value) || 64)}
               disabled={disabled || isSubmitting || isFastPilot}
-              className="w-full px-3 py-1.5 rounded-lg bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono"
+              className="w-full px-3 py-1.5 rounded-lg bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono"
             />
           </div>
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[#30353D]">
-        <div className="flex items-center gap-2 text-xs font-sans text-[#A6ADB7]">
-          <Shield className="w-4 h-4 text-[#76B900]" />
-          <span>
-            {backend === 'CPU_NATIVE'
-              ? 'CPU Native execution • Zero GPU VRAM allocated'
-              : 'GPU Mutual Exclusion Lock active • 1 concurrent job on RTX 3050'}
-          </span>
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[#272F38]">
+        <div className="flex items-center gap-2 text-xs font-sans text-[#AEB7C2]">
+          {isPublicDemo ? (
+            <>
+              <Lock className="w-4 h-4 text-[#70D6C2]" />
+              <span>Training execution requires Owner Mode access (Ctrl+Shift+O).</span>
+            </>
+          ) : (
+            <>
+              <Shield className="w-4 h-4 text-[#00C8A0]" />
+              <span>
+                {backend === 'CPU_NATIVE'
+                  ? 'CPU Native execution • Zero GPU VRAM allocated'
+                  : 'GPU Mutual Exclusion Lock active • 1 concurrent job on RTX 3050'}
+              </span>
+            </>
+          )}
         </div>
 
-        <button
+        <MetalButton
           type="submit"
           id="btn-launch-training-job"
-          disabled={disabled || isSubmitting || isBackendIncompatible}
-          className={`flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold font-sans text-sm transition-all cursor-pointer ${
-            disabled || isSubmitting || isBackendIncompatible
-              ? 'bg-[#121519] text-[#A6ADB7]/50 border border-[#30353D] cursor-not-allowed'
-              : 'bg-[#76B900] hover:bg-[#8ED11A] text-[#08090B] shadow-sm btn-primary-lift'
-          }`}
+          preset="emerald"
+          heightPx={42}
+          ringPx={2}
+          disabled={disabled || isPublicDemo || isSubmitting || isBackendIncompatible}
+          title={isPublicDemo ? 'Training requires Owner Mode access (Ctrl+Shift+O)' : undefined}
+          className="font-bold font-sans text-sm shrink-0"
         >
-          {isSubmitting ? (
+          {isPublicDemo ? (
             <>
-              <RefreshCw className="w-4 h-4 animate-spin text-[#08090B]" />
+              <Lock className="w-4 h-4 text-[#AEB7C2]/70" />
+              <span>Training Requires Owner Access</span>
+            </>
+          ) : isSubmitting ? (
+            <>
+              <RefreshCw className="w-4 h-4 animate-spin text-[#00C8A0]" />
               <span>Queueing Job...</span>
             </>
           ) : (
             <>
-              <Play className="w-4 h-4 fill-current text-[#08090B]" />
+              <Play className="w-4 h-4 fill-current text-[#00C8A0]" />
               <span>{isTransformer ? 'Launch Transformer Job' : 'Launch Training Job'}</span>
             </>
           )}
-        </button>
+        </MetalButton>
       </div>
     </form>
   );

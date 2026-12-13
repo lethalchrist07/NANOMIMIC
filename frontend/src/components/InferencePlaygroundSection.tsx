@@ -21,15 +21,18 @@ import {
   Zap,
   Cpu,
   AlertTriangle,
-  HardDrive
+  HardDrive,
+  Lock
 } from 'lucide-react';
 import { InferenceResponse, GenerateTextResponse } from '../types/api';
 import { WarningBanner } from './WarningBanner';
 import { api } from '../services/api';
+import { ShimmerLoader } from './ui/ShimmerLoader';
 
 interface InferencePlaygroundSectionProps {
   data: InferenceResponse | null;
   loading: boolean;
+  isPublicDemo?: boolean;
 }
 
 interface PredictionResult {
@@ -78,6 +81,7 @@ const PROMPT_PRESETS = [
 export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProps> = ({
   data,
   loading,
+  isPublicDemo = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'vision' | 'history' | 'transformer'>('vision');
   const [selectedSample, setSelectedSample] = useState<number>(0);
@@ -102,6 +106,13 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
   useEffect(() => {
     handleRunInference(0);
   }, []);
+
+  // Enforce certified public 50M checkpoint in public-demo mode
+  useEffect(() => {
+    if (isPublicDemo && !checkpoint.includes('pretraining_50m_campaign')) {
+      setCheckpoint('checkpoints/transformer/pretraining_50m_campaign/best_model.pt');
+    }
+  }, [isPublicDemo, checkpoint]);
 
   const handleRunInference = async (sampleIdx: number) => {
     setSelectedSample(sampleIdx);
@@ -155,10 +166,10 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
   if (loading || !data) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#30353D] border-t-[#76B900] rounded-full animate-spin" />
-          <span className="text-sm font-sans text-[#A6ADB7]">Loading inference playground...</span>
-        </div>
+        <ShimmerLoader
+          label="Preparing inference playground"
+          className="text-sm font-sans tracking-wide text-[#AEB7C2]"
+        />
       </div>
     );
   }
@@ -167,52 +178,43 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
   return (
     <div id="section-inference" className="space-y-6 animate-fadeIn font-sans">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] shadow-sm">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[#121519] border border-[#30353D]">
-              <Sparkles className="w-5 h-5 text-[#76B900]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-[#F5F5F4] tracking-tight">
-                Inference Playground &amp; Model Serving
-              </h1>
-              <p className="text-xs sm:text-sm text-[#A6ADB7] mt-0.5">
-                Real-time GPU inference, confidence scoring &amp; live autoregressive Transformer generation
-              </p>
-            </div>
-          </div>
+      {/* Compact Inference Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-card-cinematic rounded-xl px-4 py-3">
+        <div className="flex items-center gap-2.5 text-xs font-mono text-[#AEB7C2]">
+          <Sparkles className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+          <span className="text-[#E5E7EB] font-semibold">Inference Engine</span>
+          <span className="text-[#272F38]">&bull;</span>
+          <span className="hidden md:inline text-[#8B929C]">Vision Classifier &amp; Autoregressive LLM</span>
         </div>
 
         {/* Tab Switchers */}
-        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#121519] border border-[#30353D] font-sans text-xs self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0E1217] border border-[#AEB7C2]/15 font-sans text-xs self-start sm:self-auto flex-wrap">
           <button
             onClick={() => setActiveTab('vision')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'vision'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Vision Classifier (Live)
           </button>
           <button
             onClick={() => setActiveTab('transformer')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'transformer'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Generative Transformer (Live)
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               activeTab === 'history'
-                ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                : 'text-[#A6ADB7] hover:text-[#F5F5F4]'
+                ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/45 font-semibold'
+                : 'text-[#AEB7C2] hover:text-[#E5E7EB]'
             }`}
           >
             Historical Benchmarks
@@ -227,15 +229,15 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Left: Sample Selector */}
-            <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-3 interactive-card">
-              <div className="flex items-center justify-between border-b border-[#30353D] pb-2.5">
+            <div className="glass-card-cinematic rounded-xl p-5 space-y-3 interactive-card">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-[#A6ADB7]" />
-                  <h2 className="text-xs font-semibold text-[#F5F5F4] uppercase tracking-wider font-sans">
+                  <ImageIcon className="w-4 h-4 text-[#AEB7C2] shrink-0" aria-hidden="true" />
+                  <h2 className="text-xs font-semibold text-[#E5E7EB] uppercase tracking-wider font-sans">
                     CIFAR-10 Test Samples
                   </h2>
                 </div>
-                <span className="text-[10px] font-mono text-[#A6ADB7]">32x32 RGB</span>
+                <span className="text-[10px] font-mono text-[#AEB7C2]">32x32 RGB</span>
               </div>
 
               <div className="space-y-1.5">
@@ -246,15 +248,15 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     disabled={isPredicting}
                     className={`w-full flex items-center justify-between p-2 rounded-lg text-xs font-mono transition-colors cursor-pointer text-left ${
                       selectedSample === sample.index
-                        ? 'bg-[#76B900]/15 text-[#F5F5F4] font-semibold border border-[#76B900]/40'
-                        : 'bg-[#121519] text-[#A6ADB7] hover:text-[#F5F5F4] hover:bg-[#20242A] border border-[#30353D]'
+                        ? 'bg-[#00C8A0]/15 text-[#E5E7EB] font-semibold border border-[#00C8A0]/40'
+                        : 'bg-[#121519] text-[#AEB7C2] hover:text-[#E5E7EB] hover:bg-[#1E252D] border border-[#272F38]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className={`w-1.5 h-1.5 rounded-full ${selectedSample === sample.index ? 'bg-[#76B900]' : 'bg-[#6B7280]'}`} />
+                      <span className={`w-1.5 h-1.5 rounded-full ${selectedSample === sample.index ? 'bg-[#00C8A0]' : 'bg-[#6B7280]'}`} />
                       <span>{sample.label}</span>
                     </div>
-                    <span className="text-[10px] uppercase font-mono text-[#A6ADB7] px-1.5 py-0.5 rounded bg-[#171A1F]">
+                    <span className="text-[10px] uppercase font-mono text-[#AEB7C2] px-1.5 py-0.5 rounded bg-[#171C22]">
                       Truth: {sample.groundTruth}
                     </span>
                   </button>
@@ -263,21 +265,21 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
             </div>
 
             {/* Center/Right: Live Prediction Instrument */}
-            <div className="lg:col-span-2 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 flex flex-col justify-between interactive-card">
+            <div className="lg:col-span-2 glass-card-cinematic rounded-xl p-5 space-y-4 flex flex-col justify-between interactive-card">
               <div>
-                <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#70D6C2]" />
-                    <h2 className="text-xs font-semibold text-[#F5F5F4] uppercase tracking-wider font-sans">
+                    <Activity className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+                    <h2 className="text-xs font-semibold text-[#E5E7EB] uppercase tracking-wider font-sans">
                       Inference Engine Response
                     </h2>
                   </div>
                   <button
                     onClick={() => handleRunInference(selectedSample)}
                     disabled={isPredicting}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#76B900] hover:bg-[#8ED11A] text-[#08090B] font-semibold font-sans text-xs transition-colors cursor-pointer btn-primary-lift"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00C8A0] hover:bg-[#1ADBB3] text-[#080A0D] font-semibold font-sans text-xs transition-colors cursor-pointer btn-primary-lift"
                   >
-                    <RotateCw className={`w-3.5 h-3.5 ${isPredicting ? 'animate-spin' : ''}`} />
+                    <RotateCw className={`w-3.5 h-3.5 shrink-0 ${isPredicting ? 'animate-spin' : ''}`} aria-hidden="true" />
                     <span>Run Inference</span>
                   </button>
                 </div>
@@ -291,16 +293,16 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                 {prediction ? (
                   <div className="space-y-4 pt-3">
                     {/* Top Result Card */}
-                    <div className="p-4 rounded-lg bg-[#121519] border border-[#30353D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="p-4 rounded-lg bg-[#121519] border border-[#272F38] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <span className="text-[10px] font-sans text-[#A6ADB7] uppercase tracking-wider block font-medium">
+                        <span className="text-[10px] font-sans text-[#AEB7C2] uppercase tracking-wider block font-medium">
                           Predicted Class
                         </span>
                         <div className="flex items-baseline gap-3 mt-1">
-                          <span className="text-2xl sm:text-3xl font-bold text-[#F5F5F4] uppercase font-mono tracking-tight">
+                          <span className="text-2xl sm:text-3xl font-bold text-[#E5E7EB] uppercase font-mono tracking-tight">
                             {prediction.predicted_class}
                           </span>
-                          <span className="text-base font-semibold text-[#76B900] font-mono">
+                          <span className="text-base font-semibold text-[#00C8A0] font-mono">
                             {(prediction.confidence * 100).toFixed(1)}% Confidence
                           </span>
                         </div>
@@ -308,8 +310,8 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
                       <div className="flex flex-wrap items-center gap-2">
                         {prediction.correct ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#4ADE80]/10 text-[#4ADE80] border border-[#4ADE80]/25 font-sans text-xs font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80]" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#00C8A0]/10 text-[#00C8A0] border border-[#00C8A0]/25 font-sans text-xs font-medium">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#00C8A0]" />
                             Correct Match
                           </span>
                         ) : (
@@ -317,7 +319,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                             Incorrect Match
                           </span>
                         )}
-                        <span className="px-2.5 py-1 rounded-md bg-[#171A1F] text-[#A6ADB7] border border-[#30353D] font-mono text-xs">
+                        <span className="px-2.5 py-1 rounded-md bg-[#171C22] text-[#AEB7C2] border border-[#272F38] font-mono text-xs">
                           {prediction.latency_ms.toFixed(1)} ms
                         </span>
                       </div>
@@ -325,7 +327,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
                     {/* Probability Distribution Chart */}
                     <div className="space-y-2">
-                      <span className="text-xs font-sans uppercase text-[#A6ADB7] font-medium tracking-wider block">
+                      <span className="text-xs font-sans uppercase text-[#AEB7C2] font-medium tracking-wider block">
                         Softmax Class Probabilities
                       </span>
                       <div className="h-44 w-full">
@@ -335,21 +337,21 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                             layout="vertical"
                             margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
                           >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#30353D" />
-                            <XAxis type="number" domain={[0, 100]} stroke="#5A6270" tick={{ fontSize: 10, fill: '#A6ADB7' }} />
-                            <YAxis type="category" dataKey="class_name" stroke="#5A6270" tick={{ fontSize: 11, fill: '#F5F5F4' }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#272F38" />
+                            <XAxis type="number" domain={[0, 100]} stroke="#5A6270" tick={{ fontSize: 10, fill: '#AEB7C2' }} />
+                            <YAxis type="category" dataKey="class_name" stroke="#5A6270" tick={{ fontSize: 11, fill: '#E5E7EB' }} />
                             <Tooltip
                               formatter={(val: any) => [`${Number(val).toFixed(2)}%`, 'Confidence']}
                               contentStyle={{
-                                backgroundColor: '#0D0F12',
-                                borderColor: '#30353D',
+                                backgroundColor: '#0E1217',
+                                borderColor: '#272F38',
                                 borderRadius: '0.5rem',
-                                color: '#F5F5F4',
+                                color: '#E5E7EB',
                                 fontSize: '11px',
                                 fontFamily: 'monospace',
                               }}
                             />
-                            <Bar dataKey="confidence_percent" fill="#76B900" radius={[0, 2, 2, 0]} />
+                            <Bar dataKey="confidence_percent" fill="#00C8A0" radius={[0, 2, 2, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -362,7 +364,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                 )}
               </div>
 
-              <div className="pt-2.5 border-t border-[#30353D] flex items-center justify-between text-xs font-mono text-[#A6ADB7]">
+              <div className="pt-2.5 border-t border-[#272F38] flex items-center justify-between text-xs font-mono text-[#AEB7C2]">
                 <span>Model: ResNet-18 (11.17M Parameters)</span>
                 <span className="text-[#70D6C2]">Device: {prediction?.device || 'cuda:0'}</span>
               </div>
@@ -376,15 +378,15 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
         <div className="space-y-6 animate-fadeIn">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Left Controls Column (5 cols) */}
-            <div className="lg:col-span-5 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-              <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+            <div className="lg:col-span-5 glass-card-cinematic rounded-xl p-5 space-y-4 interactive-card">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-[#76B900]" />
-                  <h2 className="text-sm font-semibold text-[#F5F5F4]">
+                  <Terminal className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+                  <h2 className="text-sm font-semibold text-[#E5E7EB]">
                     Generation Controls
                   </h2>
                 </div>
-                <span className="text-[10px] font-mono text-[#70D6C2] px-2 py-0.5 rounded bg-[#70D6C2]/10 border border-[#70D6C2]/30">
+                <span className="text-[10px] font-mono text-[#00C8A0] px-2 py-0.5 rounded bg-[#00C8A0]/10 border border-[#00C8A0]/30">
                   {checkpoint.includes('50m') ? 'NEXORA GPT-86.8M' : 'NEXORA GPT-100M'}
                 </span>
               </div>
@@ -392,8 +394,8 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
               {/* Checkpoint Selection */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-[#A6ADB7] font-sans flex items-center gap-1.5">
-                    <HardDrive className="w-3.5 h-3.5 text-[#76B900]" />
+                  <label className="text-xs font-medium text-[#AEB7C2] font-sans flex items-center gap-1.5">
+                    <HardDrive className="w-3.5 h-3.5 text-[#00C8A0]" />
                     <span>Model Checkpoint</span>
                   </label>
                   <div className="flex items-center gap-1">
@@ -402,22 +404,35 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                       onClick={() => setCheckpoint('checkpoints/transformer/pretraining_50m_campaign/best_model.pt')}
                       className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                         checkpoint.includes('pretraining_50m_campaign')
-                          ? 'bg-[#76B900]/20 text-[#76B900] border border-[#76B900]/50 font-bold'
-                          : 'bg-[#121519] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                          ? 'bg-[#00C8A0]/20 text-[#00C8A0] border border-[#00C8A0]/50 font-bold'
+                          : 'bg-[#121519] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38]'
                       }`}
                     >
                       50M Campaign (Certified)
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCheckpoint('checkpoints/transformer/flagship_100m_pilot/best_model.pt')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
-                        checkpoint.includes('flagship_100m_pilot')
-                          ? 'bg-[#70D6C2]/20 text-[#70D6C2] border border-[#70D6C2]/50 font-bold'
-                          : 'bg-[#121519] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D]'
+                      onClick={() => {
+                        if (!isPublicDemo) {
+                          setCheckpoint('checkpoints/transformer/flagship_100m_pilot/best_model.pt');
+                        }
+                      }}
+                      disabled={isPublicDemo}
+                      title={
+                        isPublicDemo
+                          ? 'Internal 100M pilot checkpoint is withheld from public release and requires Owner Mode access.'
+                          : 'Load 100M Pilot Checkpoint'
+                      }
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors inline-flex items-center gap-1 ${
+                        isPublicDemo
+                          ? 'bg-[#121519] text-[#AEB7C2]/50 border border-[#272F38] cursor-not-allowed'
+                          : checkpoint.includes('flagship_100m_pilot')
+                          ? 'bg-[#70D6C2]/20 text-[#70D6C2] border border-[#70D6C2]/50 font-bold cursor-pointer'
+                          : 'bg-[#121519] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38] cursor-pointer'
                       }`}
                     >
-                      100M Pilot
+                      {isPublicDemo && <Lock className="w-2.5 h-2.5 text-[#AEB7C2]/70" />}
+                      <span>{isPublicDemo ? '100M Pilot (Withheld)' : '100M Pilot'}</span>
                     </button>
                   </div>
                 </div>
@@ -425,8 +440,13 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                   type="text"
                   value={checkpoint}
                   onChange={(e) => setCheckpoint(e.target.value)}
+                  readOnly={isPublicDemo}
+                  disabled={isPublicDemo}
+                  title={isPublicDemo ? 'Arbitrary checkpoint paths require Owner Mode access' : undefined}
                   placeholder="checkpoints/transformer/pretraining_50m_campaign/best_model.pt"
-                  className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                  className={`w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-xs font-mono focus:border-[#00C8A0] focus:outline-none ${
+                    isPublicDemo ? 'text-[#AEB7C2]/75 cursor-not-allowed' : 'text-[#E5E7EB]'
+                  }`}
                 />
                 <span className="text-[10px] text-[#6B7280] font-mono">
                   {checkpoint.includes('50m')
@@ -437,7 +457,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
               {/* Execution Device */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans flex items-center gap-1.5">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans flex items-center gap-1.5">
                   <Cpu className="w-3.5 h-3.5 text-[#70D6C2]" />
                   <span>Execution Backend</span>
                 </label>
@@ -447,8 +467,8 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     onClick={() => setDevice('cuda:0')}
                     className={`py-2 px-3 rounded-lg text-xs font-mono transition-colors text-center ${
                       device.startsWith('cuda')
-                        ? 'bg-[#76B900]/15 text-[#76B900] border border-[#76B900]/40 font-semibold'
-                        : 'bg-[#121519] text-[#A6ADB7] border border-[#30353D]'
+                        ? 'bg-[#00C8A0]/15 text-[#00C8A0] border border-[#00C8A0]/40 font-semibold'
+                        : 'bg-[#121519] text-[#AEB7C2] border border-[#272F38]'
                     }`}
                   >
                     CUDA (RTX 3050)
@@ -459,7 +479,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     className={`py-2 px-3 rounded-lg text-xs font-mono transition-colors text-center ${
                       device === 'cpu'
                         ? 'bg-[#70D6C2]/15 text-[#70D6C2] border border-[#70D6C2]/40 font-semibold'
-                        : 'bg-[#121519] text-[#A6ADB7] border border-[#30353D]'
+                        : 'bg-[#121519] text-[#AEB7C2] border border-[#272F38]'
                     }`}
                   >
                     CPU Fallback
@@ -469,7 +489,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
               {/* Prompt Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A6ADB7] font-sans">
+                <label className="text-xs font-medium text-[#AEB7C2] font-sans">
                   Input Prompt
                 </label>
                 <textarea
@@ -477,20 +497,20 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Enter initial prompt tokens..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none resize-none"
                 />
               </div>
 
               {/* Quick Prompt Presets */}
               <div className="space-y-1">
-                <span className="text-[10px] text-[#A6ADB7] uppercase font-semibold">Suggested Prompts:</span>
+                <span className="text-[10px] text-[#AEB7C2] uppercase font-semibold">Suggested Prompts:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {PROMPT_PRESETS.map((p, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setPrompt(p)}
-                      className="px-2 py-1 rounded-md text-[11px] font-sans bg-[#121519] text-[#A6ADB7] hover:text-[#F5F5F4] hover:bg-[#20242A] border border-[#30353D] transition-colors"
+                      className="px-2 py-1 rounded-md text-[11px] font-sans bg-[#121519] text-[#AEB7C2] hover:text-[#E5E7EB] hover:bg-[#1E252D] border border-[#272F38] transition-colors"
                     >
                       {p.slice(0, 24)}...
                     </button>
@@ -499,11 +519,11 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
               </div>
 
               {/* Generation Hyperparameters Grid */}
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#30353D]">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#272F38]">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A6ADB7]">Max New Tokens</span>
-                    <span className="font-mono text-[#76B900] font-bold">{maxNewTokens}</span>
+                    <span className="text-[#AEB7C2]">Max New Tokens</span>
+                    <span className="font-mono text-[#00C8A0] font-bold">{maxNewTokens}</span>
                   </div>
                   <input
                     type="range"
@@ -512,14 +532,14 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     step={4}
                     value={maxNewTokens}
                     onChange={(e) => setMaxNewTokens(parseInt(e.target.value))}
-                    className="w-full accent-[#76B900]"
+                    className="w-full accent-[#00C8A0]"
                   />
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A6ADB7]">Temperature</span>
-                    <span className="font-mono text-[#76B900] font-bold">{temperature.toFixed(2)}</span>
+                    <span className="text-[#AEB7C2]">Temperature</span>
+                    <span className="font-mono text-[#00C8A0] font-bold">{temperature.toFixed(2)}</span>
                   </div>
                   <input
                     type="range"
@@ -528,13 +548,13 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     step={0.05}
                     value={temperature}
                     onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                    className="w-full accent-[#76B900]"
+                    className="w-full accent-[#00C8A0]"
                   />
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A6ADB7]">Top-K Sampling</span>
+                    <span className="text-[#AEB7C2]">Top-K Sampling</span>
                     <span className="font-mono text-[#70D6C2] font-bold">{topK}</span>
                   </div>
                   <input
@@ -550,7 +570,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A6ADB7]">Top-P Nucleus</span>
+                    <span className="text-[#AEB7C2]">Top-P Nucleus</span>
                     <span className="font-mono text-[#70D6C2] font-bold">{topP.toFixed(2)}</span>
                   </div>
                   <input
@@ -566,8 +586,8 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
                 <div className="space-y-1 col-span-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#A6ADB7]">RNG Seed</span>
-                    <span className="font-mono text-[#76B900] font-bold">{seed}</span>
+                    <span className="text-[#AEB7C2]">RNG Seed</span>
+                    <span className="font-mono text-[#00C8A0] font-bold">{seed}</span>
                   </div>
                   <input
                     type="number"
@@ -575,7 +595,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     max={2147483647}
                     value={seed}
                     onChange={(e) => setSeed(parseInt(e.target.value) || 0)}
-                    className="w-full px-2.5 py-1 rounded-lg bg-[#121519] border border-[#30353D] text-[#F5F5F4] text-xs font-mono focus:border-[#76B900] focus:outline-none"
+                    className="w-full px-2.5 py-1 rounded-lg bg-[#121519] border border-[#272F38] text-[#E5E7EB] text-xs font-mono focus:border-[#00C8A0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -588,18 +608,18 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                 id="btn-generate-transformer"
                 className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold font-sans text-xs transition-all cursor-pointer ${
                   isGenerating || !prompt.trim()
-                    ? 'bg-[#121519] text-[#A6ADB7]/50 border border-[#30353D] cursor-not-allowed'
-                    : 'bg-[#76B900] hover:bg-[#8ED11A] text-[#08090B] shadow-sm btn-primary-lift'
+                    ? 'bg-[#121519] text-[#AEB7C2]/50 border border-[#272F38] cursor-not-allowed'
+                    : 'bg-[#00C8A0] hover:bg-[#1ADBB3] text-[#080A0D] shadow-sm btn-primary-lift'
                 }`}
               >
                 {isGenerating ? (
                   <>
-                    <RotateCw className="w-4 h-4 animate-spin text-[#08090B]" />
+                    <RotateCw className="w-4 h-4 animate-spin text-[#080A0D]" />
                     <span>Executing Autoregressive Decoding...</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-4 h-4 fill-current text-[#08090B]" />
+                    <Play className="w-4 h-4 fill-current text-[#080A0D]" />
                     <span>Generate Text ({maxNewTokens} Tokens)</span>
                   </>
                 )}
@@ -607,17 +627,17 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
             </div>
 
             {/* Right Output & Telemetry Column (7 cols) */}
-            <div className="lg:col-span-7 bg-[#171A1F] rounded-xl p-5 border border-[#30353D] flex flex-col justify-between space-y-4 interactive-card">
+            <div className="lg:col-span-7 glass-card-cinematic rounded-xl p-5 flex flex-col justify-between space-y-4 interactive-card">
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#70D6C2]" />
-                    <h2 className="text-xs font-semibold text-[#F5F5F4] uppercase tracking-wider font-sans">
+                    <Zap className="w-4 h-4 text-[#00C8A0] shrink-0" aria-hidden="true" />
+                    <h2 className="text-xs font-semibold text-[#E5E7EB] uppercase tracking-wider font-sans">
                       Autoregressive Generation Stream
                     </h2>
                   </div>
                   {generationResult && (
-                    <span className="text-[10px] font-mono text-[#76B900]">
+                    <span className="text-[10px] font-mono text-[#00C8A0]">
                       {generationResult.tokens_per_second.toFixed(1)} tok/s
                     </span>
                   )}
@@ -635,17 +655,17 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                 )}
 
                 {/* Live Output Box */}
-                <div className="p-4 rounded-xl bg-[#08090B] border border-[#30353D] min-h-[220px] font-mono text-xs leading-relaxed space-y-3">
+                <div className="p-4 rounded-xl bg-[#080A0D] border border-[#272F38] min-h-[220px] font-mono text-xs leading-relaxed space-y-3">
                   {generationResult ? (
                     <div>
-                      <span className="text-[#76B900] font-semibold">{generationResult.prompt}</span>
+                      <span className="text-[#00C8A0] font-semibold">{generationResult.prompt}</span>
                       <span className="text-[#70D6C2] animate-fadeIn">{generationResult.generated_text}</span>
                     </div>
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center py-16 text-[#6B7280] space-y-2 text-center">
                       <Terminal className="w-8 h-8 opacity-40 mx-auto" />
                       <p className="text-xs">
-                        Configure generation parameters on the left and click <strong className="text-[#F5F5F4]">Generate Text</strong> to run real local inference on your trained model checkpoint.
+                        Configure generation parameters on the left and click <strong className="text-[#E5E7EB]">Generate Text</strong> to run real local inference on your trained model checkpoint.
                       </p>
                     </div>
                   )}
@@ -654,30 +674,30 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                 {/* Telemetry Metrics Bar */}
                 {generationResult && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-0.5">
-                      <span className="text-[10px] text-[#A6ADB7] font-sans">Generation Latency</span>
-                      <p className="text-xs font-mono font-bold text-[#F5F5F4]">
+                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-0.5">
+                      <span className="text-[10px] text-[#AEB7C2] font-sans">Generation Latency</span>
+                      <p className="text-xs font-mono font-bold text-[#E5E7EB]">
                         {generationResult.generation_duration_ms.toFixed(1)} ms
                       </p>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-0.5">
-                      <span className="text-[10px] text-[#A6ADB7] font-sans">Throughput</span>
+                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-0.5">
+                      <span className="text-[10px] text-[#AEB7C2] font-sans">Throughput</span>
                       <p className="text-xs font-mono font-bold text-[#70D6C2]">
                         {generationResult.tokens_per_second.toFixed(1)} tok/s
                       </p>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-0.5">
-                      <span className="text-[10px] text-[#A6ADB7] font-sans">Token Count</span>
-                      <p className="text-xs font-mono font-bold text-[#76B900]">
+                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-0.5">
+                      <span className="text-[10px] text-[#AEB7C2] font-sans">Token Count</span>
+                      <p className="text-xs font-mono font-bold text-[#00C8A0]">
                         {generationResult.prompt_tokens} in / {generationResult.generated_tokens} out
                       </p>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#30353D] space-y-0.5">
-                      <span className="text-[10px] text-[#A6ADB7] font-sans">Peak VRAM</span>
-                      <p className="text-xs font-mono font-bold text-[#F5F5F4]">
+                    <div className="p-2.5 rounded-lg bg-[#121519] border border-[#272F38] space-y-0.5">
+                      <span className="text-[10px] text-[#AEB7C2] font-sans">Peak VRAM</span>
+                      <p className="text-xs font-mono font-bold text-[#E5E7EB]">
                         {generationResult.peak_vram_mb.toFixed(1)} MB
                       </p>
                     </div>
@@ -686,17 +706,17 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
               </div>
 
               {/* Truthfulness & Scientific Notice Banner */}
-              <div className="pt-3 border-t border-[#30353D] space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#A6ADB7]">
+              <div className="pt-3 border-t border-[#272F38] space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#AEB7C2]">
                   <span className="flex items-center gap-1.5">
                     <span
                       className={`w-2 h-2 rounded-full ${
                         generationResult
                           ? !generationResult.is_partially_trained
-                            ? 'bg-[#4ADE80]'
+                            ? 'bg-[#00C8A0]'
                             : 'bg-[#FBBF24]'
                           : checkpoint.includes('50m')
-                          ? 'bg-[#4ADE80]'
+                          ? 'bg-[#00C8A0]'
                           : 'bg-[#FBBF24]'
                       }`}
                     />
@@ -706,10 +726,10 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                         className={
                           generationResult
                             ? !generationResult.is_partially_trained
-                              ? 'text-[#4ADE80]'
+                              ? 'text-[#00C8A0]'
                               : 'text-[#FBBF24]'
                             : checkpoint.includes('50m')
-                            ? 'text-[#4ADE80]'
+                            ? 'text-[#00C8A0]'
                             : 'text-[#FBBF24]'
                         }
                       >
@@ -724,8 +744,8 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     Execution: <strong className="text-[#70D6C2]">{generationResult?.device || device}</strong>
                   </span>
                 </div>
-                <div className="p-3 rounded-lg bg-[#121519] border border-[#30353D] text-[11px] text-[#A6ADB7] leading-relaxed">
-                  <strong className="text-[#F5F5F4]">Scientific Transparency Notice:</strong>{' '}
+                <div className="p-3 rounded-lg bg-[#121519] border border-[#272F38] text-[11px] text-[#AEB7C2] leading-relaxed">
+                  <strong className="text-[#E5E7EB]">Scientific Transparency Notice:</strong>{' '}
                   {checkpoint.includes('50m') || (generationResult && !generationResult.is_partially_trained)
                     ? 'All generated text originates from genuine PyTorch forward passes executed on local GPU memory with BPE tokenization. The 50M campaign model completed 12,208 optimizer steps (50,004,608 tokens, final val loss 1.9383, perplexity 6.95). No synthetic tokens or canned responses.'
                     : 'All generated text originates from genuine PyTorch forward passes executed on local GPU memory with BPE tokenization. The pilot checkpoint was trained for 15 optimizer steps in Milestone 10; output exhibits initial token probability convergence without advanced conversational English mastery. No synthetic tokens, canned responses, or cloud AI APIs are used.'}
@@ -738,19 +758,19 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
 
       {/* TAB 3: HISTORICAL LLM BENCHMARKS */}
       {activeTab === 'history' && (
-        <div className="bg-[#171A1F] rounded-xl p-5 border border-[#30353D] space-y-4 interactive-card">
-          <div className="flex items-center justify-between border-b border-[#30353D] pb-3">
+        <div className="bg-[#171C22] rounded-xl p-5 border border-[#272F38] space-y-4 interactive-card">
+          <div className="flex items-center justify-between border-b border-[#272F38] pb-3">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#70D6C2]" />
-              <h2 className="text-sm font-semibold text-[#F5F5F4]">
+              <h2 className="text-sm font-semibold text-[#E5E7EB]">
                 Historical SLM / LLM Benchmark Records
               </h2>
             </div>
             <a
               href={api.getArtifactUrl('inference-csv')}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans bg-[#121519] hover:bg-[#20242A] text-[#A6ADB7] hover:text-[#F5F5F4] border border-[#30353D] transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans bg-[#121519] hover:bg-[#1E252D] text-[#AEB7C2] hover:text-[#E5E7EB] border border-[#272F38] transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-[#76B900]" />
+              <Download className="w-3.5 h-3.5 text-[#00C8A0]" />
               <span>CSV</span>
             </a>
           </div>
@@ -759,7 +779,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-[#30353D] text-[#A6ADB7] uppercase text-[10px] tracking-wider font-sans">
+                  <tr className="border-b border-[#272F38] text-[#AEB7C2] uppercase text-[10px] tracking-wider font-sans">
                     <th className="pb-2.5 font-semibold">Model Name</th>
                     <th className="pb-2.5 font-semibold">Device</th>
                     <th className="pb-2.5 font-semibold">Tokens / Sec</th>
@@ -768,15 +788,15 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                     <th className="pb-2.5 font-semibold">Tokens (In / Out)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#30353D]">
+                <tbody className="divide-y divide-[#272F38]">
                   {rows.map((r, idx) => (
-                    <tr key={idx} className="hover:bg-[#20242A] transition-colors">
-                      <td className="py-2.5 text-[#F5F5F4] font-medium font-sans">{r.model_name}</td>
+                    <tr key={idx} className="hover:bg-[#1E252D] transition-colors">
+                      <td className="py-2.5 text-[#E5E7EB] font-medium font-sans">{r.model_name}</td>
                       <td className="py-2.5 text-[#70D6C2]">{r.device_name}</td>
-                      <td className="py-2.5 text-[#76B900] font-medium">{r.tokens_per_second.toFixed(1)} tok/s</td>
-                      <td className="py-2.5 text-[#A6ADB7]">{r.ttft_ms.toFixed(1)} ms</td>
-                      <td className="py-2.5 text-[#F5F5F4]">{r.backend_vram_mb} MB</td>
-                      <td className="py-2.5 text-[#A6ADB7]">{r.prompt_tokens} / {r.output_tokens}</td>
+                      <td className="py-2.5 text-[#00C8A0] font-medium">{r.tokens_per_second.toFixed(1)} tok/s</td>
+                      <td className="py-2.5 text-[#AEB7C2]">{r.ttft_ms.toFixed(1)} ms</td>
+                      <td className="py-2.5 text-[#E5E7EB]">{r.backend_vram_mb} MB</td>
+                      <td className="py-2.5 text-[#AEB7C2]">{r.prompt_tokens} / {r.output_tokens}</td>
                     </tr>
                   ))}
                 </tbody>
