@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -204,4 +205,42 @@ def log_hardware_diagnostic_banner() -> None:
             logger.info("======================================================================")
     except Exception as e:
         logger.error(f"Error querying hardware during startup: {e}")
+
+
+_WINDOWS_PATH_RE = re.compile(r"(?:[A-Za-z]:[\\/][^\s'\"<>|]*|\\\\[^\s\\/:*?\"<>|]+\\[^\s'\"<>|]*)")
+_POSIX_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9_.:-])/(?:app|home|Users|var|tmp|etc|usr|opt|root|mnt|srv|private|Volumes|proc|sys|dev|run)(?:/[^\s'\"<>|]*)?"
+)
+
+
+def contains_sensitive_path(text: str) -> bool:
+    """Return True if text appears to contain an absolute Windows or POSIX filesystem path."""
+    if not text:
+        return False
+    return bool(_WINDOWS_PATH_RE.search(text) or _POSIX_PATH_RE.search(text))
+
+
+def sanitize_error_detail(
+    exc: BaseException,
+    *,
+    is_public_demo: bool,
+    generic_message: str = "An error occurred while processing the request.",
+) -> str:
+    """
+    Sanitize exception details for HTTP responses.
+    - When `is_public_demo` is False (standard mode or verified owner), returns `str(exc)`.
+    - When `is_public_demo` is True, never exposes filesystem paths, usernames, or
+      sensitive OS/exception details from FileNotFoundError, OSError, or path-bearing errors.
+    """
+    if not is_public_demo:
+        return str(exc)
+
+    if isinstance(exc, (FileNotFoundError, OSError)):
+        return generic_message
+
+    raw = str(exc)
+    if contains_sensitive_path(raw):
+        return generic_message
+
+    return generic_message if not raw.strip() else raw
 

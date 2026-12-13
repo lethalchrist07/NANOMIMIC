@@ -22,7 +22,7 @@ _VISION_MODEL_NAME: Optional[str] = None
 _VISION_DEVICE: str = "cpu"
 _VISION_CHECKPOINT: Optional[str] = None
 
-# Global serving state - Transformer Models (NEXORA GPT-86.8M / 100M)
+# Global serving state - Transformer Models (NANOMIMIC GPT-86.8M / 100M)
 _TRANSFORMER_MODEL: Optional[Any] = None
 _TRANSFORMER_MODEL_NAME: Optional[str] = None
 _TRANSFORMER_DEVICE: str = "cpu"
@@ -61,7 +61,7 @@ PUBLIC_DEMO_MODELS = {
         "task": "Image Classification",
     },
     "transformer_50m": {
-        "model_name": "NEXORA GPT-86.8M",
+        "model_name": "NANOMIMIC GPT-86.8M",
         "relative_path": "checkpoints/transformer/pretraining_50m_campaign/best_model.pt",
         "task": "Causal Language Modeling",
     },
@@ -131,7 +131,7 @@ class ModelServer:
             },
             {
                 "model_id": "transformer_50m",
-                "name": "NEXORA GPT-86.8M",
+                "name": "NANOMIMIC GPT-86.8M",
                 "task": "Causal Language Modeling",
                 "dataset": "MultiDocumentCorpus (50M Campaign)",
                 "classes": 2048,
@@ -149,14 +149,14 @@ class ModelServer:
                 "training_capability": True,
                 "inference_capability": True,
                 "training_status": "Production Pretrained (50M Campaign Certified — 12,208 Steps, Val Loss 1.9383)",
-                "status": "loaded" if _TRANSFORMER_MODEL_NAME in ("NEXORA GPT-86.8M", "NEXORA GPT-100M") or "transformer" in str(_ACTIVE_MODEL_NAME).lower() else "available",
+                "status": "loaded" if _TRANSFORMER_MODEL_NAME in ("NANOMIMIC GPT-86.8M", "NANOMIMIC GPT-100M", "NEXORA GPT-86.8M", "NEXORA GPT-100M") or "transformer" in str(_ACTIVE_MODEL_NAME).lower() else "available",
                 "device": (_TRANSFORMER_DEVICE if _TRANSFORMER_MODEL is not None else _ACTIVE_DEVICE) if (_TRANSFORMER_MODEL is not None or "transformer" in str(_ACTIVE_MODEL_NAME).lower()) else None,
                 "active_checkpoint": (_TRANSFORMER_CHECKPOINT if _TRANSFORMER_MODEL is not None else _ACTIVE_CHECKPOINT) if (_TRANSFORMER_MODEL is not None or "transformer" in str(_ACTIVE_MODEL_NAME).lower()) else None,
                 "checkpoints": cls._find_checkpoints("checkpoints/transformer"),
             },
             {
                 "model_id": "transformer_100m",
-                "name": "NEXORA GPT-100M",
+                "name": "NANOMIMIC GPT-100M",
                 "task": "Causal Language Modeling",
                 "dataset": "MultiDocumentCorpus (100M Flagship Pilot)",
                 "classes": 2048,
@@ -173,7 +173,7 @@ class ModelServer:
                 "training_capability": True,
                 "inference_capability": True,
                 "training_status": "Pilot Trained",
-                "status": "loaded" if _TRANSFORMER_MODEL_NAME in ("NEXORA GPT-86.8M", "NEXORA GPT-100M") or "transformer" in str(_ACTIVE_MODEL_NAME).lower() else "available",
+                "status": "loaded" if _TRANSFORMER_MODEL_NAME in ("NANOMIMIC GPT-86.8M", "NANOMIMIC GPT-100M", "NEXORA GPT-86.8M", "NEXORA GPT-100M") or "transformer" in str(_ACTIVE_MODEL_NAME).lower() else "available",
                 "device": (_TRANSFORMER_DEVICE if _TRANSFORMER_MODEL is not None else _ACTIVE_DEVICE) if (_TRANSFORMER_MODEL is not None or "transformer" in str(_ACTIVE_MODEL_NAME).lower()) else None,
                 "active_checkpoint": (_TRANSFORMER_CHECKPOINT if _TRANSFORMER_MODEL is not None else _ACTIVE_CHECKPOINT) if (_TRANSFORMER_MODEL is not None or "transformer" in str(_ACTIVE_MODEL_NAME).lower()) else None,
                 "checkpoints": cls._find_checkpoints("checkpoints/transformer/flagship_100m_pilot"),
@@ -283,13 +283,13 @@ class ModelServer:
             active_id = orch.active_gpu_job_id or "active"
             raise RuntimeError(
                 f"GPU is actively reserved by training job '{active_id}'. "
-                "To prevent VRAM contention on the 6GB RTX 3050, run inference on CPU or wait for training to complete."
+                "To prevent GPU memory contention, run inference on CPU or wait for training to complete."
             )
         try:
             if orch.active_gpu_job_id is not None:
                 raise RuntimeError(
                     f"GPU is actively reserved by training job '{orch.active_gpu_job_id}'. "
-                    "To prevent VRAM contention on the 6GB RTX 3050, run inference on CPU or wait for training to complete."
+                    "To prevent GPU memory contention, run inference on CPU or wait for training to complete."
                 )
             _GPU_LEASE_STATE.depth = 1
             yield
@@ -420,8 +420,22 @@ class ModelServer:
                         PROJECT_ROOT / "checkpoints/resnet18_cifar10/best_model.pt",
                         PROJECT_ROOT / "checkpoints/resnet18_cifar10/latest_checkpoint.pt",
                     ]
-                elif norm in ("transformer_50m", "nexora gpt-86.8m", "transformer", "gpt", "nexora") and not ("100m" in norm or "pilot" in norm):
-                    model_name = "NEXORA GPT-86.8M"
+                elif norm in (
+                    "transformer_50m",
+                    "nanomimic gpt-86.8m",
+                    "nanomimic_gpt_86.8m",
+                    "nanomimic_gpt_86m",
+                    "nanomimic_gpt",
+                    "nanomimic",
+                    "nexora gpt-86.8m",
+                    "nexora_gpt_86.8m",
+                    "nexora_gpt_86m",
+                    "nexora_gpt",
+                    "transformer",
+                    "gpt",
+                    "nexora",
+                ) and not ("100m" in norm or "pilot" in norm):
+                    model_name = "NANOMIMIC GPT-86.8M"
                     candidates = [
                         PROJECT_ROOT / "checkpoints/transformer/pretraining_50m_campaign/best_model.pt",
                         PROJECT_ROOT / "checkpoints/transformer/pretraining_50m_campaign/final_model.pt",
@@ -472,7 +486,7 @@ class ModelServer:
                             PROJECT_ROOT / "checkpoints/resnet18_cifar10/best_model.pt",
                             PROJECT_ROOT / "checkpoints/resnet18_cifar10/latest_checkpoint.pt",
                         ]
-                    elif any(t in model_name.lower() for t in ("transformer", "gpt", "nexora")):
+                    elif any(t in model_name.lower() for t in ("transformer", "gpt", "nanomimic", "nexora")):
                         expected_loc = "checkpoints/transformer/pretraining_50m_campaign/best_model.pt"
                         candidates = [
                             PROJECT_ROOT / "checkpoints/transformer/pretraining_50m_campaign/best_model.pt",
@@ -540,7 +554,7 @@ class ModelServer:
                     model = BaselineMLP()
                 active_name = "BaselineMLP"
                 is_vision = True
-            elif any(t in model_name.lower() for t in ("transformer", "gpt", "nexora")):
+            elif any(t in model_name.lower() for t in ("transformer", "gpt", "nanomimic", "nexora")):
                 from engine.transformer import GPTTransformer, TransformerConfig, get_preset_config
                 from engine.transformer import BPETokenizer, ByteTokenizer
 
@@ -555,7 +569,7 @@ class ModelServer:
                     cfg.max_seq_len = 128
 
                 model = GPTTransformer(cfg)
-                active_name = "NEXORA GPT-100M" if "100m" in str(resolved_path) else "NEXORA GPT-86.8M (Transformer)"
+                active_name = "NANOMIMIC GPT-100M" if "100m" in str(resolved_path) else "NANOMIMIC GPT-86.8M (Transformer)"
 
                 # Resolve tokenizer
                 tok_candidates = [
@@ -652,7 +666,7 @@ class ModelServer:
                 _VISION_DEVICE = "cpu"
                 _VISION_CHECKPOINT = None
 
-            if target_lower in ("all", "transformer", "gpt", "nexora") and _TRANSFORMER_MODEL is not None:
+            if target_lower in ("all", "transformer", "gpt", "nanomimic", "nexora") and _TRANSFORMER_MODEL is not None:
                 unloaded.append(_TRANSFORMER_MODEL_NAME or "TransformerModel")
                 _TRANSFORMER_MODEL = None
                 _TRANSFORMER_MODEL_NAME = None
@@ -702,7 +716,7 @@ class ModelServer:
             if not acquired:
                 raise HTTPException(
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail="The NEXORA demo GPU is currently serving another request. Concurrency is limited to 1 active inference job. Please retry in a few seconds.",
+                    detail="The NANOMIMIC demo GPU is currently serving another request. Concurrency is limited to 1 active inference job. Please retry in a few seconds.",
                 )
             try:
                 with _SERVING_LOCK:
@@ -769,9 +783,9 @@ class ModelServer:
         if torch is None:
             raise RuntimeError("PyTorch is not available.")
 
-        # If transformer model is not loaded, auto-load NEXORA GPT-86.8M
+        # If transformer model is not loaded, auto-load NANOMIMIC GPT-86.8M
         if _TRANSFORMER_MODEL is None or not hasattr(_TRANSFORMER_MODEL, "generate"):
-            cls.load_model("NEXORA GPT-86.8M", device_str=device_str)
+            cls.load_model("NANOMIMIC GPT-86.8M", device_str=device_str)
 
         device = torch.device(_TRANSFORMER_DEVICE)
 
@@ -895,7 +909,7 @@ class ModelServer:
             if not acquired:
                 raise HTTPException(
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail="The NEXORA demo GPU is currently serving another request. Concurrency is limited to 1 active inference job. Please retry in a few seconds.",
+                    detail="The NANOMIMIC demo GPU is currently serving another request. Concurrency is limited to 1 active inference job. Please retry in a few seconds.",
                 )
             try:
                 with _SERVING_LOCK:

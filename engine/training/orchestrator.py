@@ -66,7 +66,7 @@ SUPPORTED_MODELS: Dict[str, Dict[str, Any]] = {
     },
     "transformer_50m": {
         "model_id": "transformer_50m",
-        "name": "NEXORA GPT-86.8M",
+        "name": "NANOMIMIC GPT-86.8M",
         "dataset": "MultiDocumentCorpus",
         "task": "CausalLanguageModeling",
         "supported_backends": ["CPU_NATIVE", "GPU_NATIVE"],
@@ -79,7 +79,7 @@ SUPPORTED_MODELS: Dict[str, Dict[str, Any]] = {
     },
     "transformer_100m": {
         "model_id": "transformer_100m",
-        "name": "NEXORA GPT-100M",
+        "name": "NANOMIMIC GPT-100M",
         "dataset": "MultiDocumentCorpus",
         "task": "CausalLanguageModeling",
         "supported_backends": ["CPU_NATIVE", "GPU_NATIVE"],

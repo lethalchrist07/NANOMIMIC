@@ -1,5 +1,5 @@
 """
-NEXORA v1.0.0 — Stage 8H-R3: Secure Owner Mode Authentication Module
+NANOMIMIC (formerly NEXORA v1.0.0) — Stage 8H-R3: Secure Owner Mode Authentication Module
 Provides stateless, constant-time validation of owner credentials against
 CUDA_ENGINE_OWNER_KEY with thread-safe sliding-window rate limiting on
 failed authentication attempts (max 10 failures / 300s) and spoof-resistant

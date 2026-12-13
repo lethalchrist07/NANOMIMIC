@@ -1,9 +1,9 @@
 # Third-Party Software Licenses & Notices
 
-The NEXORA CUDA GPU Acceleration Engine incorporates, links against, depends upon, or was built using third-party open-source software libraries. This document provides attribution notices, copyright statements, license designations, and governing terms required by the respective licensors for **NEXORA v1.0.0 (Release Candidate 4)**.
+The NANOMIMIC CUDA GPU Acceleration Engine incorporates, links against, depends upon, or was built using third-party open-source software libraries. This document provides attribution notices, copyright statements, license designations, and governing terms required by the respective licensors for **NANOMIMIC (formerly NEXORA v1.0.0 Release Candidate 4)**.
 
 > [!NOTE]
-> **Distribution Scope Clarification:** The NEXORA official source distribution archive (`cuda-acceleration-engine-v1.0.0-rc4-source.zip`) contains first-party authored engine and backend source code, accompanied by pre-compiled static frontend web UI distribution assets (`frontend/dist/`). Python backend dependencies (such as PyTorch, NumPy, FastAPI, Uvicorn) and system GPU runtimes (NVIDIA CUDA Toolkit, cuBLAS, cuDNN) are **not bundled** and are installed out-of-band by end-users via package managers (PyPI) and system installers. In contrast, frontend web UI runtime dependencies (including React, ReactDOM, Lucide-React, Recharts, and transitive support modules) are compiled and statically packaged within `frontend/dist/assets/index-DTw1D-JH.js` (866,006 bytes).
+> **Distribution Scope Clarification:** The NANOMIMIC official source distribution archive (`cuda-acceleration-engine-v1.0.0-rc4-source.zip`) contains first-party authored engine and backend source code, accompanied by pre-compiled static frontend web UI distribution assets (`frontend/dist/`). Python backend dependencies (such as PyTorch, NumPy, FastAPI, Uvicorn) and system GPU runtimes (NVIDIA CUDA Toolkit, cuBLAS, cuDNN) are **not bundled** and are installed out-of-band by end-users via package managers (PyPI) and system installers. In contrast, frontend web UI runtime dependencies (including React, ReactDOM, Lucide-React, Recharts, and transitive support modules) are compiled and statically packaged within `frontend/dist/assets/index-DTw1D-JH.js` (866,006 bytes).
 >
 > **Release Archive Lineage Distinction:** The certified RC4 release candidate archive (`cuda-acceleration-engine-v1.0.0-rc4-source.zip`, SHA-256 `DBDD670654F15955FEF46F9CEF9EB5E8E5CDCDD7E2ECB407C566C28EDECB5AF0`) was cryptographically frozen during pre-remediation checkpointing and preserves the pre-remediation artifact state. This remediated document (`THIRD_PARTY_LICENSES.md`) represents the active, verified licensing specification prepared to accompany all future official production release distribution packages (e.g. v1.0.0 Final GA or subsequent release archives).
 
@@ -43,7 +43,7 @@ The NEXORA CUDA GPU Acceleration Engine incorporates, links against, depends upo
 
 Portions of this software are based on NVIDIA CUDA Toolkit components.
 
-NEXORA is independently developed and is neither sponsored, endorsed, nor certified by NVIDIA Corporation.
+NANOMIMIC is independently developed and is neither sponsored, endorsed, nor certified by NVIDIA Corporation.
 NVIDIA, CUDA, and GeForce RTX are trademarks or registered trademarks of NVIDIA Corporation in the United States and other countries.
 
 ---
@@ -224,7 +224,7 @@ The following **9 direct development packages** and **172 transitive tooling pac
 
 ### 3.4 Certifi (certifi 2026.7.22)
 - **License:** Mozilla Public License, Version 2.0 (MPL-2.0)
-- **Notice:** This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. As permitted under MPL-2.0 Section 3.3 (Larger Works), NEXORA combines Certifi with other independent modules under the terms of the root MIT license, while preserving MPL-2.0 terms for Certifi itself.
+- **Notice:** This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. As permitted under MPL-2.0 Section 3.3 (Larger Works), NANOMIMIC combines Certifi with other independent modules under the terms of the root MIT license, while preserving MPL-2.0 terms for Certifi itself.
 
 ### 3.5 FastAPI & Pydantic
 - **FastAPI:** Copyright (c) 2018 Sebastián Ramírez (MIT)
