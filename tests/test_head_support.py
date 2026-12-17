@@ -51,3 +51,18 @@ def test_unmatched_api_path_still_json_404(client):
     res = client.get("/api/does-not-exist")
     assert res.status_code == 404
     assert "application/json" in res.headers["content-type"]
+
+
+def test_head_on_get_only_api_route_keeps_405(client):
+    for path in ("/api/health", "/api/models"):
+        get = client.get(path)
+        head = client.head(path)
+        assert get.status_code == 200, path
+        assert head.status_code == 405, path
+        assert "GET" in head.headers.get("allow", "")
+
+
+def test_head_on_unknown_api_path_is_404_not_html(client):
+    head = client.head("/api/does-not-exist")
+    assert head.status_code == 404
+    assert head.content == b""
