@@ -20,7 +20,7 @@
 | Resource | Endpoint / Location | Notes |
 | :--- | :--- | :--- |
 | **Live Production Web App** | https://nexora-gpu-acceleration-engine.onrender.com/ | Hosted on Render Free tier in **hardened Public Demo / CPU Fallback mode** |
-| **GitHub Repository** | https://github.com/lethalchrist07/CUDA-GPU-Acceleration-Engine | Branch `main`, multi-stage Docker Blueprint (`render.yaml`) |
+| **GitHub Repository** | https://github.com/lethalchrist07/NANOMIMIC | Branch `main`, multi-stage Docker Blueprint (`render.yaml`) |
 | **Model Card & Provenance** | [MODEL_CARD.md](MODEL_CARD.md) | Training lineage, metrics, and CC BY 4.0 weight terms |
 | **Authorship Declaration** | [CONTRIBUTOR_SOLE_AUTHOR_DECLARATION.md](CONTRIBUTOR_SOLE_AUTHOR_DECLARATION.md) | Repository engineering provenance and sole-author record |
 
@@ -248,8 +248,8 @@ npm --prefix frontend run dev
 ### D. Container Build & Local Verification (Docker)
 
 ```bash
-docker build -t nexora-v1.2.0 .
-docker run --rm -p 127.0.0.1:8000:8000 nexora-v1.2.0
+docker build -t nanomimic-v1.2.0 .
+docker run --rm -p 127.0.0.1:8000:8000 nanomimic-v1.2.0
 ```
 
 ### E. Security Environment Variables (`v1.2.0` Fail-Closed Defaults)
@@ -293,7 +293,7 @@ curl -s https://nexora-gpu-acceleration-engine.onrender.com/api/health
 # Generate bounded text on the whitelisted public checkpoint
 curl -X POST http://127.0.0.1:8000/api/models/generate \
   -H "Content-Type: application/json" \
-  -d '{"model_name":"NEXORA GPT-86.8M","prompt":"The CUDA GPU architecture","max_new_tokens":32,"temperature":0.7,"top_p":0.9,"device":"cuda:0"}'
+  -d '{"model_name":"NANOMIMIC GPT-86.8M","prompt":"The CUDA GPU architecture","max_new_tokens":32,"temperature":0.7,"top_p":0.9,"device":"cuda:0"}'
 ```
 
 ---

@@ -387,7 +387,7 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                   </h2>
                 </div>
                 <span className="text-[10px] font-mono text-[#00C8A0] px-2 py-0.5 rounded bg-[#00C8A0]/10 border border-[#00C8A0]/30">
-                  {checkpoint.includes('50m') ? 'NEXORA GPT-86.8M' : 'NEXORA GPT-100M'}
+                  {checkpoint.includes('50m') ? 'NANOMIMIC GPT-86.8M' : 'NANOMIMIC GPT-100M'}
                 </span>
               </div>
 

@@ -199,9 +199,9 @@ class RequestSizeLimitMiddleware:
 def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="CUDA Acceleration Engine",
+        title="NANOMIMIC — CUDA GPU Acceleration Engine",
         version="1.2.0",
-        description="FastAPI service for GPU benchmarks, AI training records, telemetry, and live ResNet-18 model serving.",
+        description="FastAPI service for GPU benchmarks, AI training records, telemetry, and live model serving.",
         lifespan=lifespan,
     )
     app.add_middleware(RequestSizeLimitMiddleware, max_bytes=settings.demo_max_request_bytes)
