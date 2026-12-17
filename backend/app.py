@@ -9,6 +9,7 @@ import torch
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.routing import Match
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -700,7 +701,7 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
-    @app.get("/", include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def serve_root():
         index_file = dist_dir / "index.html"
         if index_file.is_file():
@@ -710,10 +711,16 @@ def create_app(root: Path = PROJECT_ROOT) -> FastAPI:
             detail="Frontend static build not found. Please build the frontend via 'npm run build' inside frontend/.",
         )
 
-    @app.get("/{full_path:path}", include_in_schema=False)
-    def serve_spa(full_path: str):
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    def serve_spa(full_path: str, request: Request):
         # Protect API endpoints: unmatched /api/... routes must return JSON 404, not HTML
         if full_path == "api" or full_path.startswith("api/"):
+            # HEAD on an existing GET-only API route keeps its 405 (not the catch-all).
+            if request.method == "HEAD":
+                for route in app.router.routes:
+                    if route.matches(request.scope)[0] == Match.PARTIAL:
+                        allow = ", ".join(sorted(getattr(route, "methods", None) or ["GET"]))
+                        raise HTTPException(status_code=405, detail="Method Not Allowed", headers={"Allow": allow})
             raise HTTPException(
                 status_code=404,
                 detail=f"API endpoint '/{full_path}' not found",
