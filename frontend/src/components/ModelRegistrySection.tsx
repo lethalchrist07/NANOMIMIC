@@ -105,7 +105,7 @@ export const ModelRegistrySection: React.FC<ModelRegistrySectionProps> = ({
               Public Demo Mode — Read-Only Registry &amp; Owner Access Policy
             </span>
             <p className="text-[11px] text-[#AEB7C2] leading-relaxed">
-              Certified public models (<strong className="text-[#E5E7EB]">ResNet-18</strong> and <strong className="text-[#E5E7EB]">NEXORA GPT-86.8M</strong>) are available for live inference. Training execution and withheld internal pilot checkpoints require Owner Mode authentication (<kbd className="px-1.5 py-0.5 rounded bg-[#0E1217] border border-white/10 font-mono text-[10px] text-[#E5E7EB]">Ctrl+Shift+O</kbd>).
+              Certified public models (<strong className="text-[#E5E7EB]">ResNet-18</strong> and <strong className="text-[#E5E7EB]">NANOMIMIC GPT-86.8M</strong>) are available for live inference. Training execution and withheld internal pilot checkpoints require Owner Mode authentication (<kbd className="px-1.5 py-0.5 rounded bg-[#0E1217] border border-white/10 font-mono text-[10px] text-[#E5E7EB]">Ctrl+Shift+O</kbd>).
             </p>
           </div>
         </div>
@@ -320,7 +320,7 @@ export const ModelRegistrySection: React.FC<ModelRegistrySectionProps> = ({
             </div>
           )}
 
-          {/* 4. Certified Production LLM: NEXORA GPT-86.8M */}
+          {/* 4. Certified Production LLM: NANOMIMIC GPT-86.8M */}
           {(selectedFilter === 'ALL' || selectedFilter === 'PRODUCTION') && (
             <div className="bg-[#171C22] rounded-xl p-5 border border-[#00C8A0]/40 flex flex-col justify-between space-y-4 interactive-card shadow-sm">
               <div className="space-y-3">
@@ -333,7 +333,7 @@ export const ModelRegistrySection: React.FC<ModelRegistrySectionProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#E5E7EB]">NEXORA GPT-86.8M (50M Campaign)</h3>
+                  <h3 className="text-base font-bold text-[#E5E7EB]">NANOMIMIC GPT-86.8M (50M Campaign)</h3>
                   <p className="text-xs text-[#AEB7C2] mt-1 leading-relaxed">
                     Decoder-only causal Transformer fully pretrained on 50,004,608 tokens across 12,208 optimizer steps. Verified convergence to validation loss 1.9383 (Perplexity 6.95).
                   </p>
@@ -407,7 +407,7 @@ export const ModelRegistrySection: React.FC<ModelRegistrySectionProps> = ({
             </div>
           )}
 
-          {/* 5. Internal Pilot LLM: NEXORA GPT-100M (Withheld from Public Release) */}
+          {/* 5. Internal Pilot LLM: NANOMIMIC GPT-100M (Withheld from Public Release) */}
           {(selectedFilter === 'ALL' || selectedFilter === 'EXPERIMENTAL') && (
             <div className={`bg-[#171C22] rounded-xl p-5 border border-[#272F38] flex flex-col justify-between space-y-4 interactive-card ${isPublicDemo ? 'opacity-85' : ''}`}>
               <div className="space-y-3">
@@ -419,7 +419,7 @@ export const ModelRegistrySection: React.FC<ModelRegistrySectionProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#E5E7EB]">NEXORA GPT-100M (Pilot)</h3>
+                  <h3 className="text-base font-bold text-[#E5E7EB]">NANOMIMIC GPT-100M (Pilot)</h3>
                   <p className="text-xs text-[#AEB7C2] mt-1 leading-relaxed">
                     Internal decoder-only causal Transformer architecture prototype trained on multi-document corpus with PyTorch SDPA, BPE tokenizer, and AMP FP16.
                   </p>
@@ -455,7 +455,7 @@ export const ModelRegistrySection: React.FC<ModelRegistrySectionProps> = ({
                 </div>
 
                 <div className="p-2 rounded-md bg-[#121519] border border-[#272F38] text-[11px] text-[#AEB7C2]">
-                  <span className="text-[#FBBF24] font-semibold">Release Status:</span> Internal engineering pilot (15 optimizer steps, loss 5.3174). Withheld from public release and blocked in public-demo mode. Use certified NEXORA GPT-86.8M (50M Campaign) for live public inference.
+                  <span className="text-[#FBBF24] font-semibold">Release Status:</span> Internal engineering pilot (15 optimizer steps, loss 5.3174). Withheld from public release and blocked in public-demo mode. Use certified NANOMIMIC GPT-86.8M (50M Campaign) for live public inference.
                 </div>
               </div>
 
