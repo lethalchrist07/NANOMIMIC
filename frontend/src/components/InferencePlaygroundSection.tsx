@@ -102,10 +102,12 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
 
-  // Auto-run first vision prediction on mount
+  // Auto-run first vision prediction on mount (skip in public demo where checkpoints are not bundled)
   useEffect(() => {
-    handleRunInference(0);
-  }, []);
+    if (!isPublicDemo) {
+      handleRunInference(0);
+    }
+  }, [isPublicDemo]);
 
   // Enforce certified public 50M checkpoint in public-demo mode
   useEffect(() => {
@@ -359,14 +361,16 @@ export const InferencePlaygroundSection: React.FC<InferencePlaygroundSectionProp
                   </div>
                 ) : (
                   <div className="py-10 text-center text-xs font-mono text-[#6B7280]">
-                    Executing live inference on active GPU model...
+                    {isPublicDemo
+                      ? 'Public Demo Mode (CPU Fallback): Model checkpoints are withheld on this container. Run locally with GPU checkpoints for live inference.'
+                      : 'Executing live inference on active GPU model...'}
                   </div>
                 )}
               </div>
 
               <div className="pt-2.5 border-t border-[#272F38] flex items-center justify-between text-xs font-mono text-[#AEB7C2]">
                 <span>Model: ResNet-18 (11.17M Parameters)</span>
-                <span className="text-[#70D6C2]">Device: {prediction?.device || 'cuda:0'}</span>
+                <span className="text-[#70D6C2]">Device: {prediction?.device || (isPublicDemo ? 'cpu (demo fallback)' : 'cuda:0')}</span>
               </div>
             </div>
           </div>

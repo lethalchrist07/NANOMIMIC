@@ -579,7 +579,7 @@ export const App: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-3 text-[#AEB7C2] font-mono text-[11px]">
             <span className="flex items-center gap-1.5 text-[#E5E7EB]">
               <Server className="w-3.5 h-3.5 text-[#00C8A0] shrink-0" aria-hidden="true" />
-              API: 127.0.0.1:8000
+              {isPublicDemo ? 'Render CPU Fallback Demo' : 'API: 127.0.0.1:8000'}
             </span>
             <span className="text-[#272F38]">&bull;</span>
             <span className="text-[#00C8A0] font-semibold uppercase tracking-wider">
